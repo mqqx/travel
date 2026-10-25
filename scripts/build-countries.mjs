@@ -36,12 +36,12 @@ const countries = source.features
 		if (!continent) throw new Error(`${p.ADM0_A3}: unknown continent ${p.CONTINENT}`);
 		return {
 			id: p.ADM0_A3,
-			name: p.NAME_DE,
+			name: { en: p.NAME_EN, de: p.NAME_DE },
 			continent,
 			geometry: { type: geometry.type, coordinates: roundCoords(geometry.coordinates) }
 		};
 	})
-	.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+	.sort((a, b) => a.id.localeCompare(b.id));
 
 const shapes = {
 	type: 'FeatureCollection',

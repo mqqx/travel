@@ -1,15 +1,15 @@
 <script lang="ts">
 	import WorldMap from '#lib/components/WorldMap.svelte';
 	import {
-		CONTINENT_LABEL,
-		COUNTRIES,
 		country,
-		STATUS_LABEL,
+		findCountry,
+		sortedCountries,
 		STATUSES,
 		summarize,
 		type Status,
 		type Visits
 	} from '#lib/countries.ts';
+	import { messages } from '#lib/i18n.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -21,12 +21,14 @@
 	let search = $state('');
 	let worldMap: WorldMap;
 
+	const t = $derived(messages[data.locale]);
+	const countries = $derived(sortedCountries(data.locale));
 	const summary = $derived(summarize(visits));
 	const chosen = $derived(selected ? country(selected) : undefined);
 	const marked = $derived(
 		STATUSES.map((status) => ({
 			status,
-			countries: COUNTRIES.filter((c) => visits[c.id] === status)
+			countries: countries.filter((c) => visits[c.id] === status)
 		})).filter((group) => group.countries.length > 0)
 	);
 
@@ -36,7 +38,7 @@
 	}
 
 	function find() {
-		const match = COUNTRIES.find((c) => c.name.toLowerCase() === search.trim().toLowerCase());
+		const match = findCountry(search);
 		if (!match) return;
 		show(match.id);
 		search = '';
@@ -58,23 +60,29 @@
 		} catch {
 			if (before) visits[id] = before;
 			else delete visits[id];
-			problem = 'Konnte nicht gespeichert werden. Bitte noch einmal versuchen.';
+			problem = t.saveFailed;
 		}
 	}
 </script>
 
-<WorldMap bind:this={worldMap} {visits} {selected} onselect={(id) => (selected = id)} />
+<WorldMap
+	bind:this={worldMap}
+	{visits}
+	{selected}
+	locale={data.locale}
+	onselect={(id) => (selected = id)}
+/>
 
 <aside class="card">
 	<p class="summary">
 		<strong>{summary.been}</strong>
-		{summary.been === 1 ? 'Land' : 'Länder'} ·
+		{t.countries(summary.been)} ·
 		<strong>{summary.continents}</strong>
-		{summary.continents === 1 ? 'Kontinent' : 'Kontinente'}
+		{t.continents(summary.continents)}
 	</p>
 	<ul class="legend">
 		{#each STATUSES as status (status)}
-			<li><span class="dot {status}"></span>{STATUS_LABEL[status]} {summary.byStatus[status]}</li>
+			<li><span class="dot {status}"></span>{t.status[status]} {summary.byStatus[status]}</li>
 		{/each}
 	</ul>
 
@@ -88,14 +96,14 @@
 		<input
 			type="search"
 			list="country-names"
-			placeholder="Land suchen …"
-			aria-label="Land suchen"
+			placeholder={t.search}
+			aria-label={t.search}
 			bind:value={search}
 			onchange={find}
 		/>
 		<datalist id="country-names">
-			{#each COUNTRIES as c (c.id)}
-				<option value={c.name}></option>
+			{#each countries as c (c.id)}
+				<option value={c.name[data.locale]}></option>
 			{/each}
 		</datalist>
 	</form>
@@ -103,26 +111,26 @@
 	{#if chosen}
 		<section class="chosen">
 			<div class="title">
-				<h2>{chosen.name}</h2>
-				<button class="close secondary" onclick={() => (selected = null)} aria-label="Schließen"
+				<h2>{chosen.name[data.locale]}</h2>
+				<button class="close secondary" onclick={() => (selected = null)} aria-label={t.close}
 					>×</button
 				>
 			</div>
-			<p class="muted">{CONTINENT_LABEL[chosen.continent]}</p>
-			<div class="statuses" role="group" aria-label="Status">
+			<p class="muted">{t.continent[chosen.continent]}</p>
+			<div class="statuses" role="group" aria-label={t.statusGroup}>
 				{#each STATUSES as status (status)}
 					<button
 						class="status {status}"
 						aria-pressed={visits[chosen.id] === status}
 						onclick={() => mark(chosen.id, visits[chosen.id] === status ? null : status)}
 					>
-						{STATUS_LABEL[status]}
+						{t.status[status]}
 					</button>
 				{/each}
 			</div>
 		</section>
 	{:else}
-		<p class="muted hint">Ein Land auf der Karte antippen, um es zu markieren.</p>
+		<p class="muted hint">{t.hint}</p>
 	{/if}
 
 	{#if problem}
@@ -131,12 +139,12 @@
 
 	{#each marked as group (group.status)}
 		<details open={group.status !== 'wish'}>
-			<summary>{STATUS_LABEL[group.status]} ({group.countries.length})</summary>
+			<summary>{t.status[group.status]} ({group.countries.length})</summary>
 			<ul class="list">
 				{#each group.countries as c (c.id)}
 					<li>
 						<button class="link" aria-current={c.id === selected} onclick={() => show(c.id)}
-							>{c.name}</button
+							>{c.name[data.locale]}</button
 						>
 					</li>
 				{/each}

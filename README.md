@@ -4,19 +4,22 @@ A private travel map: tap the countries you have been to (visited, lived, or a w
 globe that zooms down to a street map. Every signed-in person gets their own map. Live at
 `travel.hmmr.dev`.
 
-The UI is German. SvelteKit 3 (Svelte 5) on Node 24, SQLite through the built-in `node:sqlite`,
-one container; the same setup as [rent](https://github.com/mqqx/rent).
+English and German: German when the browser's first language is German, English otherwise;
+the switch in the top bar overrides it and is remembered in a cookie (`pickLocale`,
+`src/lib/i18n.ts`). Country names come in both languages, a search finds either, and the map's
+place names follow the language. SvelteKit 3 (Svelte 5) on Node 24, SQLite through the built-in
+`node:sqlite`, one container; the same setup as [rent](https://github.com/mqqx/rent).
 
 ## The map
 
 - **MapLibre GL JS** draws the map: a globe when zoomed out, a flat street map close in, and the
   button under the zoom switches between globe and flat map. No key and no billing: the vector
   tiles come from [OpenFreeMap](https://openfreemap.org) (`positron` light, `dark` dark), with
-  OpenStreetMap's place names in German where they exist.
+  OpenStreetMap's place names in the page's language where they exist.
 - **Countries** are Natural Earth's 1:50m admin-0 shapes (public domain, 242 of them), keyed by
   `ADM0_A3`, because the ISO codes are missing for France, Norway and Kosovo there.
   `npm run countries` builds `static/countries.geojson` (the shapes the map colours) and
-  `src/lib/countries.json` (names and continents the app and the server check codes against).
+  `src/lib/countries.json` (English and German names and continents; the server checks codes against it).
   Both are committed; rerun it only to move to another Natural Earth release.
 - A country's status is saved with `PUT /api/visits/<code>` and `{ "status": "visited" | "lived" | "wish" | null }`.
   The page shows the change at once and takes it back if saving fails.

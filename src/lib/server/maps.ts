@@ -14,7 +14,7 @@ export function mapOf(db: Db, owner: string): TravelMap {
 	if (existing) return existing;
 	return db
 		.prepare('INSERT INTO map (owner, name) VALUES (?, ?) RETURNING id, name')
-		.get(owner, 'Meine Reisen') as unknown as TravelMap;
+		.get(owner, 'My travels') as unknown as TravelMap;
 }
 
 export function visits(db: Db, mapId: number): Visits {

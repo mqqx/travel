@@ -1,12 +1,15 @@
 <script lang="ts">
 	import favicon from '#lib/assets/favicon.svg';
 	import { dev } from '$app/env';
+	import { invalidateAll } from '$app/navigation';
+	import { messages, otherLocale } from '#lib/i18n.ts';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
 
+	const t = $derived(messages[data.locale]);
+
 	const THEMES = ['system', 'light', 'dark'] as const;
-	const THEME_LABEL = { system: '◐ System', light: '☀ Hell', dark: '☾ Dunkel' };
 
 	// The server stamps the remembered choice onto <html>, so the first paint is already right
 	// svelte-ignore state_referenced_locally
@@ -17,23 +20,39 @@
 		document.documentElement.dataset.theme = theme;
 		document.cookie = `theme=${theme}; path=/; max-age=31536000; samesite=lax`;
 	}
+
+	async function switchLanguage() {
+		const locale = otherLocale(data.locale);
+		document.documentElement.lang = locale;
+		document.cookie = `locale=${locale}; path=/; max-age=31536000; samesite=lax`;
+		// The server reads the cookie, so loading again brings every text in the new language
+		await invalidateAll();
+	}
 </script>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>Reisen</title>
+	<title>{t.brand}</title>
 </svelte:head>
 
 <header>
-	<a class="brand" href="/">Reisen</a>
+	<a class="brand" href="/">{t.brand}</a>
 	<div class="account">
-		<button class="theme" onclick={cycleTheme} title="Darstellung wechseln" aria-live="polite">
-			{THEME_LABEL[theme]}
+		<button
+			class="theme"
+			onclick={switchLanguage}
+			title={t.switchLanguage}
+			lang={otherLocale(data.locale)}
+		>
+			{t.otherLanguage}
+		</button>
+		<button class="theme" onclick={cycleTheme} title={t.switchTheme} aria-live="polite">
+			{t.theme[theme]}
 		</button>
 		<span class="user">{data.user}</span>
 		{#if !dev}
 			<!-- Ends the Cloudflare Access session; a full reload, since the path is Cloudflare's, not the app's -->
-			<a class="logout" href="/cdn-cgi/access/logout" data-sveltekit-reload>Abmelden</a>
+			<a class="logout" href="/cdn-cgi/access/logout" data-sveltekit-reload>{t.logout}</a>
 		{/if}
 	</div>
 </header>

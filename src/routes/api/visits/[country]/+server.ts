@@ -9,15 +9,15 @@ import type { RequestHandler } from './$types';
  * JSON only, so a cross-site form can never post here (a JSON body needs a CORS preflight).
  */
 export const PUT: RequestHandler = async ({ locals, params, request }) => {
-	if (request.headers.get('content-type') !== 'application/json') error(415, 'JSON erwartet');
+	if (request.headers.get('content-type') !== 'application/json') error(415, 'JSON expected');
 	const { status } = (await request.json()) as { status?: unknown };
-	if (status !== null && !isStatus(status)) error(400, 'Unbekannter Status');
+	if (status !== null && !isStatus(status)) error(400, 'Unknown status');
 
 	const map = mapOf(db(), locals.user);
 	try {
 		setVisit(db(), map.id, params.country, status);
 	} catch (e) {
-		if (e instanceof UnknownCountry) error(404, 'Unbekanntes Land');
+		if (e instanceof UnknownCountry) error(404, 'Unknown country');
 		throw e;
 	}
 	return new Response(null, { status: 204 });

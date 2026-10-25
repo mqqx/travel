@@ -1,5 +1,7 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
+import type { Locale } from '#lib/i18n.ts';
+
 declare global {
 	namespace App {
 		interface Locals {
@@ -7,6 +9,8 @@ declare global {
 			user: string;
 			/** Light/dark choice remembered in a cookie; 'system' follows the device */
 			theme: 'system' | 'light' | 'dark';
+			/** UI language: picked with the switch, else from the browser (German or English) */
+			locale: Locale;
 		}
 	}
 }

@@ -4,6 +4,7 @@
 	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 	import type { Status, Visits } from '#lib/countries.ts';
 	import { largestBox, type Box } from '#lib/geo.ts';
+	import type { Locale } from '#lib/i18n.ts';
 	import type { FeatureCollection } from 'geojson';
 	import type {
 		GeoJSONSourceSpecification,
@@ -15,10 +16,11 @@
 	interface Props {
 		visits: Visits;
 		selected: string | null;
+		locale: Locale;
 		onselect: (id: string | null) => void;
 	}
 
-	let { visits, selected, onselect }: Props = $props();
+	let { visits, selected, locale, onselect }: Props = $props();
 
 	// Free vector tiles, no key: https://openfreemap.org
 	const STYLE = {
@@ -44,15 +46,16 @@
 	const color = (name: Status) =>
 		getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
 
-	/** Place names in German where OpenStreetMap has one; roads and house numbers stay as they are. */
-	function germanLabels() {
-		for (const layer of map!.getStyle().layers) {
+	/** Place names in the page's language where OpenStreetMap has one; roads and house numbers stay. */
+	function localizeLabels() {
+		if (!map) return;
+		for (const layer of map.getStyle().layers) {
 			if (layer.type !== 'symbol') continue;
-			const field = map!.getLayoutProperty(layer.id, 'text-field');
+			const field = map.getLayoutProperty(layer.id, 'text-field');
 			if (field && JSON.stringify(field).includes('"name')) {
-				map!.setLayoutProperty(layer.id, 'text-field', [
+				map.setLayoutProperty(layer.id, 'text-field', [
 					'coalesce',
-					['get', 'name:de'],
+					['get', `name:${locale}`],
 					['get', 'name:latin'],
 					['get', 'name']
 				]);
@@ -62,7 +65,6 @@
 
 	function addCountries() {
 		if (!map || !shapes) return;
-		germanLabels();
 		// Below the first label layer, so place names stay readable on top of the colours
 		const labels = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
 		const status = ['coalesce', ['feature-state', 'status'], ''];
@@ -210,6 +212,13 @@
 		for (const id of painted) if (!(id in visits)) setState(id, { status: null });
 		for (const [id, status] of Object.entries(visits)) setState(id, { status });
 		painted = new Set(Object.keys(visits));
+	});
+
+	$effect(() => {
+		void styleVersion;
+		void locale;
+		// Only once a style has loaded, which the countries source marks
+		if (map?.getSource(SOURCE)) localizeLabels();
 	});
 
 	let outlined: string | null = null;

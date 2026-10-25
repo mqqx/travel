@@ -1,11 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { COUNTRIES, summarize } from './countries';
+import { COUNTRIES, findCountry, sortedCountries, summarize } from './countries';
 
 describe('COUNTRIES', () => {
 	it('shouldKeyEveryCountryUniquely_whenBuiltFromNaturalEarth', () => {
 		const ids = COUNTRIES.map((c) => c.id);
 		expect(new Set(ids).size).toBe(ids.length);
 		expect(ids).toEqual(expect.arrayContaining(['DEU', 'FRA', 'NOR', 'KOS']));
+	});
+});
+
+describe('findCountry', () => {
+	it('shouldFindTheCountry_whenTypedInEitherLanguage', () => {
+		expect(findCountry('Germany')?.id).toBe('DEU');
+		expect(findCountry('deutschland')?.id).toBe('DEU');
+		expect(findCountry('  Japan ')?.id).toBe('JPN');
+	});
+
+	it('shouldFindNothing_whenTheNameIsUnknownOrEmpty', () => {
+		expect(findCountry('Atlantis')).toBeUndefined();
+		expect(findCountry(' ')).toBeUndefined();
+	});
+});
+
+describe('sortedCountries', () => {
+	it('shouldSortByTheNameInTheLanguage_whenListingCountries', () => {
+		const first = (locale: 'en' | 'de') => sortedCountries(locale)[0].name[locale];
+		expect(first('en')).toBe('Afghanistan');
+		expect(sortedCountries('de').findIndex((c) => c.id === 'EGY')).toBeLessThan(
+			sortedCountries('de').findIndex((c) => c.id === 'ALB')
+		);
 	});
 });
 

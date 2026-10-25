@@ -1,4 +1,5 @@
 import list from './countries.json';
+import type { Locale } from './i18n';
 
 export type Continent =
 	'africa' | 'antarctica' | 'asia' | 'europe' | 'north-america' | 'oceania' | 'south-america';
@@ -6,39 +7,33 @@ export type Continent =
 export interface Country {
 	/** Natural Earth's ADM0_A3, e.g. DEU */
 	id: string;
-	/** German name */
-	name: string;
+	name: Record<Locale, string>;
 	continent: Continent;
 }
 
-/** Every country the map knows, sorted by German name. Built by `npm run countries`. */
+/** Every country the map knows. Built by `npm run countries`. */
 export const COUNTRIES = list as Country[];
 
 const BY_ID = new Map(COUNTRIES.map((c) => [c.id, c]));
 
 export const country = (id: string): Country | undefined => BY_ID.get(id);
 
+/** The countries sorted by their name in a language. */
+export const sortedCountries = (locale: Locale): Country[] =>
+	COUNTRIES.toSorted((a, b) => a.name[locale].localeCompare(b.name[locale], locale));
+
+/** The country a typed name means, in either language, ignoring case. */
+export function findCountry(name: string): Country | undefined {
+	const wanted = name.trim().toLowerCase();
+	if (!wanted) return undefined;
+	return COUNTRIES.find((c) => Object.values(c.name).some((n) => n.toLowerCase() === wanted));
+}
+
 export const STATUSES = ['visited', 'lived', 'wish'] as const;
 export type Status = (typeof STATUSES)[number];
 
 export const isStatus = (value: unknown): value is Status =>
 	(STATUSES as readonly unknown[]).includes(value);
-
-export const STATUS_LABEL: Record<Status, string> = {
-	visited: 'Besucht',
-	lived: 'Gelebt',
-	wish: 'Wunschziel'
-};
-
-export const CONTINENT_LABEL: Record<Continent, string> = {
-	africa: 'Afrika',
-	antarctica: 'Antarktis',
-	asia: 'Asien',
-	europe: 'Europa',
-	'north-america': 'Nordamerika',
-	oceania: 'Ozeanien',
-	'south-america': 'Südamerika'
-};
 
 /** A map's countries by code; countries without a status are left out. */
 export type Visits = Record<string, Status>;
