@@ -1,0 +1,33 @@
+# Joins the shared Traefik stack on the VPS (see ../infra/README.md, "How a service joins").
+services:
+  travel:
+    # Pinned deliberately: no :latest, so a pull can never move the deployment to a
+    # different build. To deploy or roll back, change this tag and run
+    # `docker compose pull && docker compose up -d`.
+    image: ghcr.io/mqqx/travel:0.1.0
+    container_name: travel
+    restart: unless-stopped
+    env_file: travel.env
+    environment:
+      # Traefik terminates TLS; without these the app thinks it is served over plain
+      # http on its container address, and refuses its own form posts as cross-site
+      PROTOCOL_HEADER: x-forwarded-proto
+      HOST_HEADER: x-forwarded-host
+    # Node idles around 60–90 MB here; the heap is capped at 128 MB in the image
+    mem_limit: 192m
+    volumes:
+      # SQLite lives on the host — single instance only, the app is the sole writer
+      - ./data:/data
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.travel.rule=Host(`travel.hmmr.dev`)
+      - traefik.http.routers.travel.entrypoints=websecure
+      # Plain TLS, no certresolver: the Cloudflare Origin CA cert matches by SNI
+      - traefik.http.routers.travel.tls=true
+      - traefik.http.services.travel.loadbalancer.server.port=3000
+
+networks:
+  traefik:
+    external: true

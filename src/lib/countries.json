@@ -1,0 +1,1212 @@
+[
+	{
+		"id": "AFG",
+		"name": "Afghanistan",
+		"continent": "asia"
+	},
+	{
+		"id": "EGY",
+		"name": "Ägypten",
+		"continent": "africa"
+	},
+	{
+		"id": "ALD",
+		"name": "Åland",
+		"continent": "europe"
+	},
+	{
+		"id": "ALB",
+		"name": "Albanien",
+		"continent": "europe"
+	},
+	{
+		"id": "DZA",
+		"name": "Algerien",
+		"continent": "africa"
+	},
+	{
+		"id": "ASM",
+		"name": "Amerikanisch-Samoa",
+		"continent": "oceania"
+	},
+	{
+		"id": "VIR",
+		"name": "Amerikanische Jungferninseln",
+		"continent": "north-america"
+	},
+	{
+		"id": "AND",
+		"name": "Andorra",
+		"continent": "europe"
+	},
+	{
+		"id": "AGO",
+		"name": "Angola",
+		"continent": "africa"
+	},
+	{
+		"id": "AIA",
+		"name": "Anguilla",
+		"continent": "north-america"
+	},
+	{
+		"id": "ATA",
+		"name": "Antarktika",
+		"continent": "antarctica"
+	},
+	{
+		"id": "ATG",
+		"name": "Antigua und Barbuda",
+		"continent": "north-america"
+	},
+	{
+		"id": "GNQ",
+		"name": "Äquatorialguinea",
+		"continent": "africa"
+	},
+	{
+		"id": "ARG",
+		"name": "Argentinien",
+		"continent": "south-america"
+	},
+	{
+		"id": "ARM",
+		"name": "Armenien",
+		"continent": "asia"
+	},
+	{
+		"id": "ABW",
+		"name": "Aruba",
+		"continent": "north-america"
+	},
+	{
+		"id": "AZE",
+		"name": "Aserbaidschan",
+		"continent": "asia"
+	},
+	{
+		"id": "ATC",
+		"name": "Ashmore- und Cartierinseln",
+		"continent": "oceania"
+	},
+	{
+		"id": "ETH",
+		"name": "Äthiopien",
+		"continent": "africa"
+	},
+	{
+		"id": "AUS",
+		"name": "Australien",
+		"continent": "oceania"
+	},
+	{
+		"id": "IOA",
+		"name": "Australische Territorien im Indischen Ozean",
+		"continent": "asia"
+	},
+	{
+		"id": "BHS",
+		"name": "Bahamas",
+		"continent": "north-america"
+	},
+	{
+		"id": "BHR",
+		"name": "Bahrain",
+		"continent": "asia"
+	},
+	{
+		"id": "BGD",
+		"name": "Bangladesch",
+		"continent": "asia"
+	},
+	{
+		"id": "BRB",
+		"name": "Barbados",
+		"continent": "north-america"
+	},
+	{
+		"id": "BLR",
+		"name": "Belarus",
+		"continent": "europe"
+	},
+	{
+		"id": "BEL",
+		"name": "Belgien",
+		"continent": "europe"
+	},
+	{
+		"id": "BLZ",
+		"name": "Belize",
+		"continent": "north-america"
+	},
+	{
+		"id": "BEN",
+		"name": "Benin",
+		"continent": "africa"
+	},
+	{
+		"id": "BMU",
+		"name": "Bermuda",
+		"continent": "north-america"
+	},
+	{
+		"id": "BTN",
+		"name": "Bhutan",
+		"continent": "asia"
+	},
+	{
+		"id": "BOL",
+		"name": "Bolivien",
+		"continent": "south-america"
+	},
+	{
+		"id": "BIH",
+		"name": "Bosnien und Herzegowina",
+		"continent": "europe"
+	},
+	{
+		"id": "BWA",
+		"name": "Botswana",
+		"continent": "africa"
+	},
+	{
+		"id": "BRA",
+		"name": "Brasilien",
+		"continent": "south-america"
+	},
+	{
+		"id": "VGB",
+		"name": "Britische Jungferninseln",
+		"continent": "north-america"
+	},
+	{
+		"id": "IOT",
+		"name": "Britisches Territorium im Indischen Ozean",
+		"continent": "oceania"
+	},
+	{
+		"id": "BRN",
+		"name": "Brunei",
+		"continent": "asia"
+	},
+	{
+		"id": "BGR",
+		"name": "Bulgarien",
+		"continent": "europe"
+	},
+	{
+		"id": "BFA",
+		"name": "Burkina Faso",
+		"continent": "africa"
+	},
+	{
+		"id": "BDI",
+		"name": "Burundi",
+		"continent": "africa"
+	},
+	{
+		"id": "CYM",
+		"name": "Cayman Islands",
+		"continent": "north-america"
+	},
+	{
+		"id": "CHL",
+		"name": "Chile",
+		"continent": "south-america"
+	},
+	{
+		"id": "COK",
+		"name": "Cookinseln",
+		"continent": "oceania"
+	},
+	{
+		"id": "CRI",
+		"name": "Costa Rica",
+		"continent": "north-america"
+	},
+	{
+		"id": "CUW",
+		"name": "Curaçao",
+		"continent": "north-america"
+	},
+	{
+		"id": "DNK",
+		"name": "Dänemark",
+		"continent": "europe"
+	},
+	{
+		"id": "COD",
+		"name": "Demokratische Republik Kongo",
+		"continent": "africa"
+	},
+	{
+		"id": "DEU",
+		"name": "Deutschland",
+		"continent": "europe"
+	},
+	{
+		"id": "DMA",
+		"name": "Dominica",
+		"continent": "north-america"
+	},
+	{
+		"id": "DOM",
+		"name": "Dominikanische Republik",
+		"continent": "north-america"
+	},
+	{
+		"id": "DJI",
+		"name": "Dschibuti",
+		"continent": "africa"
+	},
+	{
+		"id": "ECU",
+		"name": "Ecuador",
+		"continent": "south-america"
+	},
+	{
+		"id": "SLV",
+		"name": "El Salvador",
+		"continent": "north-america"
+	},
+	{
+		"id": "CIV",
+		"name": "Elfenbeinküste",
+		"continent": "africa"
+	},
+	{
+		"id": "ERI",
+		"name": "Eritrea",
+		"continent": "africa"
+	},
+	{
+		"id": "EST",
+		"name": "Estland",
+		"continent": "europe"
+	},
+	{
+		"id": "SWZ",
+		"name": "Eswatini",
+		"continent": "africa"
+	},
+	{
+		"id": "FLK",
+		"name": "Falklandinseln",
+		"continent": "south-america"
+	},
+	{
+		"id": "FRO",
+		"name": "Färöer",
+		"continent": "europe"
+	},
+	{
+		"id": "FJI",
+		"name": "Fidschi",
+		"continent": "oceania"
+	},
+	{
+		"id": "FIN",
+		"name": "Finnland",
+		"continent": "europe"
+	},
+	{
+		"id": "FSM",
+		"name": "Föderierte Staaten von Mikronesien",
+		"continent": "oceania"
+	},
+	{
+		"id": "FRA",
+		"name": "Frankreich",
+		"continent": "europe"
+	},
+	{
+		"id": "PYF",
+		"name": "Französisch-Polynesien",
+		"continent": "oceania"
+	},
+	{
+		"id": "ATF",
+		"name": "Französische Süd- und Antarktisgebiete",
+		"continent": "oceania"
+	},
+	{
+		"id": "GAB",
+		"name": "Gabun",
+		"continent": "africa"
+	},
+	{
+		"id": "GMB",
+		"name": "Gambia",
+		"continent": "africa"
+	},
+	{
+		"id": "GEO",
+		"name": "Georgien",
+		"continent": "asia"
+	},
+	{
+		"id": "GHA",
+		"name": "Ghana",
+		"continent": "africa"
+	},
+	{
+		"id": "GRD",
+		"name": "Grenada",
+		"continent": "north-america"
+	},
+	{
+		"id": "GRC",
+		"name": "Griechenland",
+		"continent": "europe"
+	},
+	{
+		"id": "GRL",
+		"name": "Grönland",
+		"continent": "north-america"
+	},
+	{
+		"id": "GUM",
+		"name": "Guam",
+		"continent": "oceania"
+	},
+	{
+		"id": "GTM",
+		"name": "Guatemala",
+		"continent": "north-america"
+	},
+	{
+		"id": "GGY",
+		"name": "Guernsey",
+		"continent": "europe"
+	},
+	{
+		"id": "GIN",
+		"name": "Guinea",
+		"continent": "africa"
+	},
+	{
+		"id": "GNB",
+		"name": "Guinea-Bissau",
+		"continent": "africa"
+	},
+	{
+		"id": "GUY",
+		"name": "Guyana",
+		"continent": "south-america"
+	},
+	{
+		"id": "HTI",
+		"name": "Haiti",
+		"continent": "north-america"
+	},
+	{
+		"id": "HMD",
+		"name": "Heard und McDonaldinseln",
+		"continent": "oceania"
+	},
+	{
+		"id": "HND",
+		"name": "Honduras",
+		"continent": "north-america"
+	},
+	{
+		"id": "HKG",
+		"name": "Hongkong",
+		"continent": "asia"
+	},
+	{
+		"id": "IND",
+		"name": "Indien",
+		"continent": "asia"
+	},
+	{
+		"id": "IDN",
+		"name": "Indonesien",
+		"continent": "asia"
+	},
+	{
+		"id": "IRQ",
+		"name": "Irak",
+		"continent": "asia"
+	},
+	{
+		"id": "IRN",
+		"name": "Iran",
+		"continent": "asia"
+	},
+	{
+		"id": "IRL",
+		"name": "Irland",
+		"continent": "europe"
+	},
+	{
+		"id": "ISL",
+		"name": "Island",
+		"continent": "europe"
+	},
+	{
+		"id": "IMN",
+		"name": "Isle of Man",
+		"continent": "europe"
+	},
+	{
+		"id": "ISR",
+		"name": "Israel",
+		"continent": "asia"
+	},
+	{
+		"id": "ITA",
+		"name": "Italien",
+		"continent": "europe"
+	},
+	{
+		"id": "JAM",
+		"name": "Jamaika",
+		"continent": "north-america"
+	},
+	{
+		"id": "JPN",
+		"name": "Japan",
+		"continent": "asia"
+	},
+	{
+		"id": "YEM",
+		"name": "Jemen",
+		"continent": "asia"
+	},
+	{
+		"id": "JEY",
+		"name": "Jersey",
+		"continent": "europe"
+	},
+	{
+		"id": "JOR",
+		"name": "Jordanien",
+		"continent": "asia"
+	},
+	{
+		"id": "KHM",
+		"name": "Kambodscha",
+		"continent": "asia"
+	},
+	{
+		"id": "CMR",
+		"name": "Kamerun",
+		"continent": "africa"
+	},
+	{
+		"id": "CAN",
+		"name": "Kanada",
+		"continent": "north-america"
+	},
+	{
+		"id": "CPV",
+		"name": "Kap Verde",
+		"continent": "africa"
+	},
+	{
+		"id": "KAZ",
+		"name": "Kasachstan",
+		"continent": "asia"
+	},
+	{
+		"id": "QAT",
+		"name": "Katar",
+		"continent": "asia"
+	},
+	{
+		"id": "KEN",
+		"name": "Kenia",
+		"continent": "africa"
+	},
+	{
+		"id": "KGZ",
+		"name": "Kirgisistan",
+		"continent": "asia"
+	},
+	{
+		"id": "KIR",
+		"name": "Kiribati",
+		"continent": "oceania"
+	},
+	{
+		"id": "COL",
+		"name": "Kolumbien",
+		"continent": "south-america"
+	},
+	{
+		"id": "COM",
+		"name": "Komoren",
+		"continent": "africa"
+	},
+	{
+		"id": "KOS",
+		"name": "Kosovo",
+		"continent": "europe"
+	},
+	{
+		"id": "HRV",
+		"name": "Kroatien",
+		"continent": "europe"
+	},
+	{
+		"id": "CUB",
+		"name": "Kuba",
+		"continent": "north-america"
+	},
+	{
+		"id": "KWT",
+		"name": "Kuwait",
+		"continent": "asia"
+	},
+	{
+		"id": "LAO",
+		"name": "Laos",
+		"continent": "asia"
+	},
+	{
+		"id": "LSO",
+		"name": "Lesotho",
+		"continent": "africa"
+	},
+	{
+		"id": "LVA",
+		"name": "Lettland",
+		"continent": "europe"
+	},
+	{
+		"id": "LBN",
+		"name": "Libanon",
+		"continent": "asia"
+	},
+	{
+		"id": "LBR",
+		"name": "Liberia",
+		"continent": "africa"
+	},
+	{
+		"id": "LBY",
+		"name": "Libyen",
+		"continent": "africa"
+	},
+	{
+		"id": "LIE",
+		"name": "Liechtenstein",
+		"continent": "europe"
+	},
+	{
+		"id": "LTU",
+		"name": "Litauen",
+		"continent": "europe"
+	},
+	{
+		"id": "LUX",
+		"name": "Luxemburg",
+		"continent": "europe"
+	},
+	{
+		"id": "MAC",
+		"name": "Macau",
+		"continent": "asia"
+	},
+	{
+		"id": "MDG",
+		"name": "Madagaskar",
+		"continent": "africa"
+	},
+	{
+		"id": "MWI",
+		"name": "Malawi",
+		"continent": "africa"
+	},
+	{
+		"id": "MYS",
+		"name": "Malaysia",
+		"continent": "asia"
+	},
+	{
+		"id": "MDV",
+		"name": "Malediven",
+		"continent": "oceania"
+	},
+	{
+		"id": "MLI",
+		"name": "Mali",
+		"continent": "africa"
+	},
+	{
+		"id": "MLT",
+		"name": "Malta",
+		"continent": "europe"
+	},
+	{
+		"id": "MAR",
+		"name": "Marokko",
+		"continent": "africa"
+	},
+	{
+		"id": "MHL",
+		"name": "Marshallinseln",
+		"continent": "oceania"
+	},
+	{
+		"id": "MRT",
+		"name": "Mauretanien",
+		"continent": "africa"
+	},
+	{
+		"id": "MUS",
+		"name": "Mauritius",
+		"continent": "oceania"
+	},
+	{
+		"id": "MEX",
+		"name": "Mexiko",
+		"continent": "north-america"
+	},
+	{
+		"id": "MCO",
+		"name": "Monaco",
+		"continent": "europe"
+	},
+	{
+		"id": "MNG",
+		"name": "Mongolei",
+		"continent": "asia"
+	},
+	{
+		"id": "MNE",
+		"name": "Montenegro",
+		"continent": "europe"
+	},
+	{
+		"id": "MSR",
+		"name": "Montserrat",
+		"continent": "north-america"
+	},
+	{
+		"id": "MOZ",
+		"name": "Mosambik",
+		"continent": "africa"
+	},
+	{
+		"id": "MMR",
+		"name": "Myanmar",
+		"continent": "asia"
+	},
+	{
+		"id": "NAM",
+		"name": "Namibia",
+		"continent": "africa"
+	},
+	{
+		"id": "NRU",
+		"name": "Nauru",
+		"continent": "oceania"
+	},
+	{
+		"id": "NPL",
+		"name": "Nepal",
+		"continent": "asia"
+	},
+	{
+		"id": "NCL",
+		"name": "Neukaledonien",
+		"continent": "oceania"
+	},
+	{
+		"id": "NZL",
+		"name": "Neuseeland",
+		"continent": "oceania"
+	},
+	{
+		"id": "NIC",
+		"name": "Nicaragua",
+		"continent": "north-america"
+	},
+	{
+		"id": "NLD",
+		"name": "Niederlande",
+		"continent": "europe"
+	},
+	{
+		"id": "NER",
+		"name": "Niger",
+		"continent": "africa"
+	},
+	{
+		"id": "NGA",
+		"name": "Nigeria",
+		"continent": "africa"
+	},
+	{
+		"id": "NIU",
+		"name": "Niue",
+		"continent": "oceania"
+	},
+	{
+		"id": "PRK",
+		"name": "Nordkorea",
+		"continent": "asia"
+	},
+	{
+		"id": "MNP",
+		"name": "Nördliche Marianen",
+		"continent": "oceania"
+	},
+	{
+		"id": "MKD",
+		"name": "Nordmazedonien",
+		"continent": "europe"
+	},
+	{
+		"id": "NFK",
+		"name": "Norfolkinsel",
+		"continent": "oceania"
+	},
+	{
+		"id": "NOR",
+		"name": "Norwegen",
+		"continent": "europe"
+	},
+	{
+		"id": "OMN",
+		"name": "Oman",
+		"continent": "asia"
+	},
+	{
+		"id": "AUT",
+		"name": "Österreich",
+		"continent": "europe"
+	},
+	{
+		"id": "TLS",
+		"name": "Osttimor",
+		"continent": "asia"
+	},
+	{
+		"id": "PAK",
+		"name": "Pakistan",
+		"continent": "asia"
+	},
+	{
+		"id": "PSX",
+		"name": "Palästina",
+		"continent": "asia"
+	},
+	{
+		"id": "PLW",
+		"name": "Palau",
+		"continent": "oceania"
+	},
+	{
+		"id": "PAN",
+		"name": "Panama",
+		"continent": "north-america"
+	},
+	{
+		"id": "PNG",
+		"name": "Papua-Neuguinea",
+		"continent": "oceania"
+	},
+	{
+		"id": "PRY",
+		"name": "Paraguay",
+		"continent": "south-america"
+	},
+	{
+		"id": "PER",
+		"name": "Peru",
+		"continent": "south-america"
+	},
+	{
+		"id": "PHL",
+		"name": "Philippinen",
+		"continent": "asia"
+	},
+	{
+		"id": "PCN",
+		"name": "Pitcairninseln",
+		"continent": "oceania"
+	},
+	{
+		"id": "POL",
+		"name": "Polen",
+		"continent": "europe"
+	},
+	{
+		"id": "PRT",
+		"name": "Portugal",
+		"continent": "europe"
+	},
+	{
+		"id": "PRI",
+		"name": "Puerto Rico",
+		"continent": "north-america"
+	},
+	{
+		"id": "TWN",
+		"name": "Republik China",
+		"continent": "asia"
+	},
+	{
+		"id": "COG",
+		"name": "Republik Kongo",
+		"continent": "africa"
+	},
+	{
+		"id": "MDA",
+		"name": "Republik Moldau",
+		"continent": "europe"
+	},
+	{
+		"id": "CYP",
+		"name": "Republik Zypern",
+		"continent": "asia"
+	},
+	{
+		"id": "RWA",
+		"name": "Ruanda",
+		"continent": "africa"
+	},
+	{
+		"id": "ROU",
+		"name": "Rumänien",
+		"continent": "europe"
+	},
+	{
+		"id": "RUS",
+		"name": "Russland",
+		"continent": "europe"
+	},
+	{
+		"id": "BLM",
+		"name": "Saint-Barthélemy",
+		"continent": "north-america"
+	},
+	{
+		"id": "MAF",
+		"name": "Saint-Martin",
+		"continent": "north-america"
+	},
+	{
+		"id": "SPM",
+		"name": "Saint-Pierre und Miquelon",
+		"continent": "north-america"
+	},
+	{
+		"id": "SLB",
+		"name": "Salomonen",
+		"continent": "oceania"
+	},
+	{
+		"id": "ZMB",
+		"name": "Sambia",
+		"continent": "africa"
+	},
+	{
+		"id": "WSM",
+		"name": "Samoa",
+		"continent": "oceania"
+	},
+	{
+		"id": "SMR",
+		"name": "San Marino",
+		"continent": "europe"
+	},
+	{
+		"id": "STP",
+		"name": "São Tomé und Príncipe",
+		"continent": "africa"
+	},
+	{
+		"id": "SAU",
+		"name": "Saudi-Arabien",
+		"continent": "asia"
+	},
+	{
+		"id": "SWE",
+		"name": "Schweden",
+		"continent": "europe"
+	},
+	{
+		"id": "CHE",
+		"name": "Schweiz",
+		"continent": "europe"
+	},
+	{
+		"id": "SEN",
+		"name": "Senegal",
+		"continent": "africa"
+	},
+	{
+		"id": "SRB",
+		"name": "Serbien",
+		"continent": "europe"
+	},
+	{
+		"id": "SYC",
+		"name": "Seychellen",
+		"continent": "oceania"
+	},
+	{
+		"id": "KAS",
+		"name": "Siachen-Gletscher",
+		"continent": "asia"
+	},
+	{
+		"id": "SLE",
+		"name": "Sierra Leone",
+		"continent": "africa"
+	},
+	{
+		"id": "ZWE",
+		"name": "Simbabwe",
+		"continent": "africa"
+	},
+	{
+		"id": "SGP",
+		"name": "Singapur",
+		"continent": "asia"
+	},
+	{
+		"id": "SXM",
+		"name": "Sint Maarten",
+		"continent": "north-america"
+	},
+	{
+		"id": "SVK",
+		"name": "Slowakei",
+		"continent": "europe"
+	},
+	{
+		"id": "SVN",
+		"name": "Slowenien",
+		"continent": "europe"
+	},
+	{
+		"id": "SOM",
+		"name": "Somalia",
+		"continent": "africa"
+	},
+	{
+		"id": "SOL",
+		"name": "Somaliland",
+		"continent": "africa"
+	},
+	{
+		"id": "ESP",
+		"name": "Spanien",
+		"continent": "europe"
+	},
+	{
+		"id": "LKA",
+		"name": "Sri Lanka",
+		"continent": "asia"
+	},
+	{
+		"id": "SHN",
+		"name": "St. Helena",
+		"continent": "oceania"
+	},
+	{
+		"id": "KNA",
+		"name": "St. Kitts und Nevis",
+		"continent": "north-america"
+	},
+	{
+		"id": "LCA",
+		"name": "St. Lucia",
+		"continent": "north-america"
+	},
+	{
+		"id": "VCT",
+		"name": "St. Vincent und die Grenadinen",
+		"continent": "north-america"
+	},
+	{
+		"id": "ZAF",
+		"name": "Südafrika",
+		"continent": "africa"
+	},
+	{
+		"id": "SDN",
+		"name": "Sudan",
+		"continent": "africa"
+	},
+	{
+		"id": "SGS",
+		"name": "Südgeorgien und die Südlichen Sandwichinseln",
+		"continent": "oceania"
+	},
+	{
+		"id": "KOR",
+		"name": "Südkorea",
+		"continent": "asia"
+	},
+	{
+		"id": "SDS",
+		"name": "Südsudan",
+		"continent": "africa"
+	},
+	{
+		"id": "SUR",
+		"name": "Suriname",
+		"continent": "south-america"
+	},
+	{
+		"id": "SYR",
+		"name": "Syrien",
+		"continent": "asia"
+	},
+	{
+		"id": "TJK",
+		"name": "Tadschikistan",
+		"continent": "asia"
+	},
+	{
+		"id": "TZA",
+		"name": "Tansania",
+		"continent": "africa"
+	},
+	{
+		"id": "THA",
+		"name": "Thailand",
+		"continent": "asia"
+	},
+	{
+		"id": "TGO",
+		"name": "Togo",
+		"continent": "africa"
+	},
+	{
+		"id": "TON",
+		"name": "Tonga",
+		"continent": "oceania"
+	},
+	{
+		"id": "TTO",
+		"name": "Trinidad und Tobago",
+		"continent": "north-america"
+	},
+	{
+		"id": "TCD",
+		"name": "Tschad",
+		"continent": "africa"
+	},
+	{
+		"id": "CZE",
+		"name": "Tschechien",
+		"continent": "europe"
+	},
+	{
+		"id": "TUN",
+		"name": "Tunesien",
+		"continent": "africa"
+	},
+	{
+		"id": "TUR",
+		"name": "Türkei",
+		"continent": "asia"
+	},
+	{
+		"id": "CYN",
+		"name": "Türkische Republik Nordzypern",
+		"continent": "asia"
+	},
+	{
+		"id": "TKM",
+		"name": "Turkmenistan",
+		"continent": "asia"
+	},
+	{
+		"id": "TCA",
+		"name": "Turks- und Caicosinseln",
+		"continent": "north-america"
+	},
+	{
+		"id": "TUV",
+		"name": "Tuvalu",
+		"continent": "oceania"
+	},
+	{
+		"id": "UGA",
+		"name": "Uganda",
+		"continent": "africa"
+	},
+	{
+		"id": "UKR",
+		"name": "Ukraine",
+		"continent": "europe"
+	},
+	{
+		"id": "HUN",
+		"name": "Ungarn",
+		"continent": "europe"
+	},
+	{
+		"id": "URY",
+		"name": "Uruguay",
+		"continent": "south-america"
+	},
+	{
+		"id": "UZB",
+		"name": "Usbekistan",
+		"continent": "asia"
+	},
+	{
+		"id": "VUT",
+		"name": "Vanuatu",
+		"continent": "oceania"
+	},
+	{
+		"id": "VAT",
+		"name": "Vatikanstadt",
+		"continent": "europe"
+	},
+	{
+		"id": "VEN",
+		"name": "Venezuela",
+		"continent": "south-america"
+	},
+	{
+		"id": "ARE",
+		"name": "Vereinigte Arabische Emirate",
+		"continent": "asia"
+	},
+	{
+		"id": "USA",
+		"name": "Vereinigte Staaten",
+		"continent": "north-america"
+	},
+	{
+		"id": "GBR",
+		"name": "Vereinigtes Königreich",
+		"continent": "europe"
+	},
+	{
+		"id": "VNM",
+		"name": "Vietnam",
+		"continent": "asia"
+	},
+	{
+		"id": "CHN",
+		"name": "Volksrepublik China",
+		"continent": "asia"
+	},
+	{
+		"id": "WLF",
+		"name": "Wallis und Futuna",
+		"continent": "oceania"
+	},
+	{
+		"id": "SAH",
+		"name": "Westsahara",
+		"continent": "africa"
+	},
+	{
+		"id": "CAF",
+		"name": "Zentralafrikanische Republik",
+		"continent": "africa"
+	}
+]

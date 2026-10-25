@@ -1,0 +1,89 @@
+# travel
+
+A private travel map: tap the countries you have been to (visited, lived, or a wish) on a
+globe that zooms down to a street map. Every signed-in person gets their own map. Live at
+`travel.hmmr.dev`.
+
+The UI is German. SvelteKit 3 (Svelte 5) on Node 24, SQLite through the built-in `node:sqlite`,
+one container; the same setup as [rent](https://github.com/mqqx/rent).
+
+## The map
+
+- **MapLibre GL JS** draws the map: a globe when zoomed out, a flat street map close in, and the
+  button under the zoom switches between globe and flat map. No key and no billing: the vector
+  tiles come from [OpenFreeMap](https://openfreemap.org) (`positron` light, `dark` dark), with
+  OpenStreetMap's place names in German where they exist.
+- **Countries** are Natural Earth's 1:50m admin-0 shapes (public domain, 242 of them), keyed by
+  `ADM0_A3`, because the ISO codes are missing for France, Norway and Kosovo there.
+  `npm run countries` builds `static/countries.geojson` (the shapes the map colours) and
+  `src/lib/countries.json` (names and continents the app and the server check codes against).
+  Both are committed; rerun it only to move to another Natural Earth release.
+- A country's status is saved with `PUT /api/visits/<code>` and `{ "status": "visited" | "lived" | "wish" | null }`.
+  The page shows the change at once and takes it back if saving fails.
+
+The MapLibre worker URL is set explicitly (`setWorkerUrl`): MapLibre looks for its worker next to
+its own module, and Vite moves that module both in `vite dev` and in the build.
+
+## Data
+
+`data/travel.db`. A `map` belongs to the email Cloudflare Access signed in (one per person for
+now, created on the first visit); `visit` holds a status per map and country. Migrations are
+the `MIGRATIONS` list in `src/lib/server/db.ts`, tracked by `PRAGMA user_version`.
+
+## Access
+
+[Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/applications/configure-apps/self-hosted-apps/)
+in front of `travel.hmmr.dev`, one-time PIN by email, a policy listing the addresses allowed
+in. Adding someone to the policy gives them their own map. The app verifies Access's JWT on
+every request (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`) and refuses everything when they
+aren't set. `/healthz` is the only open path; the static files (the app's code, the country shapes)
+hold nothing personal.
+
+## Development
+
+```bash
+npm install
+cp .env.example .env    # set DEV_USER; leave the CF_ACCESS_* lines out locally
+npm run dev
+npm test                # unit tests (vitest)
+npm run check           # types
+npm run lint
+```
+
+Test data is synthetic. Never commit real names or emails; `data/` and `*.db` are ignored.
+
+## Deployment
+
+Host conventions (Traefik, Cloudflare Origin CA, memory limits) are in
+[`../infra`](../infra/README.md).
+
+### Release and deploy
+
+From this machine, no CI involved:
+
+```bash
+ops/release.sh 0.1.0
+```
+
+It runs lint, type check and tests, builds and pushes the amd64 image to
+`ghcr.io/mqqx/travel`, pins it in `compose.yml`, tags `v0.1.0`, copies `compose.yml`
+and `travel.env` to `/opt/travel` on the VPS, pulls and restarts the container and waits
+until it is healthy. `travel.env` is the real configuration: copy `.env.example`, fill
+it in and keep it local (gitignored).
+
+### First setup
+
+1. Cloudflare DNS: proxied record `travel.hmmr.dev`, same target as `rent.hmmr.dev`. The
+   `*.hmmr.dev` origin certificate already covers it.
+2. Cloudflare Zero Trust → Access → Applications → _Add_ → Self-hosted: domain
+   `travel.hmmr.dev`, login method one-time PIN, a policy _Allow_ with the emails that may
+   sign in. Its _Overview_ shows the AUD tag, which goes into `travel.env` together with
+   the team domain (the same as in rent's `rent.env`).
+3. `ops/release.sh 0.1.0` creates `/opt/travel` and the data directory (owned by uid 1000,
+   the container's `node` user) on its first run.
+
+### Backups
+
+The database is `data/travel.db` (WAL mode). Hetzner's automatic backups cover the
+volume. For an offsite copy, add it to the backup job baxi-sync uses
+(`../infra/README.md#backups`).

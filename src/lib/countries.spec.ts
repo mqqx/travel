@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { COUNTRIES, summarize } from './countries';
+
+describe('COUNTRIES', () => {
+	it('shouldKeyEveryCountryUniquely_whenBuiltFromNaturalEarth', () => {
+		const ids = COUNTRIES.map((c) => c.id);
+		expect(new Set(ids).size).toBe(ids.length);
+		expect(ids).toEqual(expect.arrayContaining(['DEU', 'FRA', 'NOR', 'KOS']));
+	});
+});
+
+describe('summarize', () => {
+	it('shouldCountVisitedAndLived_whenCountingCountriesBeenTo', () => {
+		const summary = summarize({ DEU: 'lived', FRA: 'visited', JPN: 'wish' });
+		expect(summary.been).toBe(2);
+		expect(summary.byStatus).toEqual({ visited: 1, lived: 1, wish: 1 });
+	});
+
+	it('shouldIgnoreWishes_whenCountingContinents', () => {
+		expect(summarize({ DEU: 'visited', AUT: 'visited', JPN: 'wish' }).continents).toBe(1);
+		expect(summarize({ DEU: 'visited', JPN: 'lived' }).continents).toBe(2);
+	});
+
+	it('shouldSkipCodes_whenTheCountryIsUnknown', () => {
+		expect(summarize({ XXX: 'visited' })).toEqual({
+			been: 0,
+			byStatus: { visited: 0, lived: 0, wish: 0 },
+			continents: 0
+		});
+	});
+});

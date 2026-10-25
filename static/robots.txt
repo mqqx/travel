@@ -1,0 +1,3 @@
+# Private app behind Cloudflare Access: nothing to index
+User-agent: *
+Disallow: /
