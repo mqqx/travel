@@ -87,6 +87,7 @@ it in and keep it local (gitignored).
 
 ### Backups
 
-The database is `data/travel.db` (WAL mode). Hetzner's automatic backups cover the
-volume. For an offsite copy, add it to the backup job baxi-sync uses
-(`../infra/README.md#backups`).
+The database is `data/travel.db` (WAL mode). Hetzner's automatic backups cover the volume,
+and every night at 03:45 infra's `app-offsite.sh` snapshots it, uploads it encrypted to the
+Storage Box and checks the copy (90 days kept); restore steps are in
+[`../infra/README.md#backups`](../infra/README.md#backups).
