@@ -16,6 +16,12 @@ place names follow the language. SvelteKit 3 (Svelte 5) on Node 24, SQLite throu
   button under the zoom switches between globe and flat map. No key and no billing: the vector
   tiles come from [OpenFreeMap](https://openfreemap.org) (`positron` light, `dark` dark), with
   OpenStreetMap's place names in the page's language where they exist.
+- **Three looks**, picked with the name and switched with the layers button on the map
+  (saved per person, `PUT /api/style`): _Plain_ (`positron`, or `dark` in dark mode), _Colorful_
+  (`liberty`), and _Satellite_: the [EOxCloudless](https://cloudless.eox.at) 2024 photo of the
+  Earth, free for non-commercial use with its credit, under the borders and place names of
+  `liberty`. The previews are `static/styles/*.jpg`, screenshots of the app with dummy data.
+  The credits start folded behind the ⓘ; the globe has MapLibre's atmosphere glow.
 - **Countries** are Natural Earth's 1:50m admin-0 shapes (public domain, 242 of them), keyed by
   `ADM0_A3`, because the ISO codes are missing for France, Norway and Kosovo there.
   `npm run countries` builds `static/countries.geojson` (the shapes the map colours) and

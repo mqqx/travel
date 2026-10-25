@@ -43,6 +43,7 @@
 	keys={view === 'map' ? STATUSES : OVERLAPS}
 	{selected}
 	locale={data.locale}
+	mapStyle={data.mapStyle}
 	onselect={(id) => (selected = id)}
 />
 

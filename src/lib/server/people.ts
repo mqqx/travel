@@ -1,4 +1,5 @@
 import { NAME_MAX } from '../names';
+import type { MapStyle } from '../styles';
 import type { Db } from './db';
 
 /**
@@ -19,11 +20,18 @@ export function cleanName(raw: string): string {
 /** Two names that only differ in case or Unicode form are the same name. */
 export const nameKey = (name: string) => name.normalize('NFKC').toLocaleLowerCase();
 
-export function nameOf(db: Db, email: string): string | undefined {
-	const row = db.prepare('SELECT name FROM person WHERE email = ?').get(email) as
-		{ name: string } | undefined;
-	return row?.name;
+export interface Me {
+	name: string;
+	mapStyle: MapStyle;
 }
+
+/** Name and map style of whoever signed in, once they picked a name. */
+export function me(db: Db, email: string): Me | undefined {
+	return db.prepare('SELECT name, map_style AS mapStyle FROM person WHERE email = ?').get(email) as
+		Me | undefined;
+}
+
+export const nameOf = (db: Db, email: string): string | undefined => me(db, email)?.name;
 
 /** Sets or changes the name of whoever signed in; returns the name as stored. */
 export function setName(db: Db, email: string, raw: string): string {
@@ -38,6 +46,11 @@ export function setName(db: Db, email: string, raw: string): string {
 		   updated_at = datetime('now')`
 	).run(email, name, key);
 	return name;
+}
+
+/** Changes how someone's map looks; only for people who picked a name. */
+export function setMapStyle(db: Db, email: string, style: MapStyle) {
+	db.prepare('UPDATE person SET map_style = ? WHERE email = ?').run(style, email);
 }
 
 /**

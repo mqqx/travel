@@ -1,4 +1,5 @@
 import type { Continent, Overlap, Status } from './countries';
+import type { MapStyle } from './styles';
 
 export const LOCALES = ['en', 'de'] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -66,7 +67,13 @@ const en = {
 		together: 'Shared wish'
 	}),
 	askThem: (name: string): string => `Your wish, ${name} has been`,
-	theirHint: 'Tap a country to see what you both marked.'
+	theirHint: 'Tap a country to see what you both marked.',
+	mapStyle: 'Map style',
+	mapStyleHint: 'How should the map look? You can switch any time with the button on the map.',
+	mapStyles: { plain: 'Plain', colorful: 'Colorful', satellite: 'Satellite' } satisfies Record<
+		MapStyle,
+		string
+	>
 };
 
 export type Messages = typeof en;
@@ -117,7 +124,11 @@ const de: Messages = {
 		together: 'Gemeinsamer Wunsch'
 	}),
 	askThem: (name) => `Dein Wunsch, ${name} war dort`,
-	theirHint: 'Ein Land antippen, um zu sehen, was ihr beide markiert habt.'
+	theirHint: 'Ein Land antippen, um zu sehen, was ihr beide markiert habt.',
+	mapStyle: 'Kartenstil',
+	mapStyleHint:
+		'Wie soll die Karte aussehen? Umschalten geht jederzeit über den Knopf auf der Karte.',
+	mapStyles: { plain: 'Schlicht', colorful: 'Bunt', satellite: 'Satellit' }
 };
 
 export const messages: Record<Locale, Messages> = { en, de };

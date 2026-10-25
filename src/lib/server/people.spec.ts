@@ -1,7 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { openDb, type Db } from './db';
 import { mapOf } from './maps';
-import { InvalidName, NameTaken, nameOf, people, setName, viewableMap } from './people';
+import {
+	InvalidName,
+	me,
+	NameTaken,
+	nameOf,
+	people,
+	setMapStyle,
+	setName,
+	viewableMap
+} from './people';
 
 let db: Db;
 
@@ -56,5 +65,15 @@ describe('viewableMap', () => {
 		const nameless = mapOf(db, 'nameless@example.com').id;
 		expect(viewableMap(db, 'tom@example.com', nameless)).toBeUndefined();
 		expect(viewableMap(db, 'tom@example.com', 999)).toBeUndefined();
+	});
+});
+
+describe('setMapStyle', () => {
+	it('shouldStartColorfulAndKeepTheChoice_whenTheStyleIsChanged', () => {
+		setName(db, 'tom@example.com', 'Tom');
+		expect(me(db, 'tom@example.com')?.mapStyle).toBe('colorful');
+		setMapStyle(db, 'tom@example.com', 'satellite');
+		setName(db, 'tom@example.com', 'Tommy');
+		expect(me(db, 'tom@example.com')).toEqual({ name: 'Tommy', mapStyle: 'satellite' });
 	});
 });

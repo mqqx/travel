@@ -37,6 +37,11 @@ const MIGRATIONS = [
 		name_key TEXT NOT NULL UNIQUE,
 		updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 	);
+	`,
+	// How each person's map looks (src/lib/styles.ts)
+	`
+	ALTER TABLE person ADD COLUMN map_style TEXT NOT NULL DEFAULT 'colorful'
+		CHECK (map_style IN ('plain', 'colorful', 'satellite'));
 	`
 ];
 

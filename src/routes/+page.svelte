@@ -68,6 +68,7 @@
 	keys={STATUSES}
 	{selected}
 	locale={data.locale}
+	mapStyle={data.mapStyle}
 	onselect={(id) => (selected = id)}
 />
 
