@@ -2,7 +2,6 @@
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	// MapLibre finds its worker next to its own module, which Vite moves when it bundles it
 	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-	import type { Status, Visits } from '#lib/countries.ts';
 	import { largestBox, type Box } from '#lib/geo.ts';
 	import type { Locale } from '#lib/i18n.ts';
 	import type { FeatureCollection } from 'geojson';
@@ -14,13 +13,16 @@
 	import { onMount } from 'svelte';
 
 	interface Props {
-		visits: Visits;
+		/** A key per coloured country, e.g. its status */
+		marks: Record<string, string>;
+		/** The keys marks use; each is coloured by the CSS variable of its name (`--visited`) */
+		keys: readonly string[];
 		selected: string | null;
 		locale: Locale;
 		onselect: (id: string | null) => void;
 	}
 
-	let { visits, selected, locale, onselect }: Props = $props();
+	let { marks, keys, selected, locale, onselect }: Props = $props();
 
 	// Free vector tiles, no key: https://openfreemap.org
 	const STYLE = {
@@ -43,8 +45,17 @@
 		(document.documentElement.dataset.theme !== 'light' &&
 			matchMedia('(prefers-color-scheme: dark)').matches);
 
-	const color = (name: Status) =>
+	const color = (name: string) =>
 		getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
+
+	const status = ['coalesce', ['feature-state', 'status'], ''];
+
+	const fillColor = () => [
+		'match',
+		status,
+		...keys.flatMap((key) => [key, color(key)]),
+		dark() ? '#ffffff' : '#000000'
+	];
 
 	/** Place names in the page's language where OpenStreetMap has one; roads and house numbers stay. */
 	function localizeLabels() {
@@ -67,7 +78,6 @@
 		if (!map || !shapes) return;
 		// Below the first label layer, so place names stay readable on top of the colours
 		const labels = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
-		const status = ['coalesce', ['feature-state', 'status'], ''];
 		const hover = ['boolean', ['feature-state', 'hover'], false];
 		map.addSource(SOURCE, { type: 'geojson', data: shapes, promoteId: 'id' });
 		map.addLayer(
@@ -76,17 +86,7 @@
 				type: 'fill',
 				source: SOURCE,
 				paint: {
-					'fill-color': [
-						'match',
-						status,
-						'visited',
-						color('visited'),
-						'lived',
-						color('lived'),
-						'wish',
-						color('wish'),
-						dark() ? '#ffffff' : '#000000'
-					],
+					'fill-color': fillColor(),
 					'fill-opacity': [
 						'case',
 						['!=', status, ''],
@@ -209,9 +209,16 @@
 	$effect(() => {
 		void styleVersion;
 		if (!map?.getSource(SOURCE)) return;
-		for (const id of painted) if (!(id in visits)) setState(id, { status: null });
-		for (const [id, status] of Object.entries(visits)) setState(id, { status });
-		painted = new Set(Object.keys(visits));
+		for (const id of painted) if (!(id in marks)) setState(id, { status: null });
+		for (const [id, mark] of Object.entries(marks)) setState(id, { status: mark });
+		painted = new Set(Object.keys(marks));
+	});
+
+	$effect(() => {
+		void styleVersion;
+		void keys;
+		if (map?.getLayer('country-fill'))
+			map.setPaintProperty('country-fill', 'fill-color', fillColor() as never);
 	});
 
 	$effect(() => {

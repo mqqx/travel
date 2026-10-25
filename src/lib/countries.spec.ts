@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COUNTRIES, findCountry, sortedCountries, summarize } from './countries';
+import { compare, COUNTRIES, findCountry, sortedCountries, summarize } from './countries';
 
 describe('COUNTRIES', () => {
 	it('shouldKeyEveryCountryUniquely_whenBuiltFromNaturalEarth', () => {
@@ -50,5 +50,24 @@ describe('summarize', () => {
 			byStatus: { visited: 0, lived: 0, wish: 0 },
 			continents: 0
 		});
+	});
+});
+
+describe('compare', () => {
+	it('shouldTreatLivedLikeVisited_whenComparingCountriesBeenTo', () => {
+		const { marks } = compare(
+			{ DEU: 'lived', FRA: 'visited', ITA: 'visited' },
+			{ DEU: 'visited', ESP: 'lived', ITA: 'wish' }
+		);
+		expect(marks).toEqual({ DEU: 'both', FRA: 'mine', ITA: 'mine', ESP: 'theirs' });
+	});
+
+	it('shouldPointToTheOther_whenTheyHaveBeenWhereIWishToGo', () => {
+		const result = compare(
+			{ JPN: 'wish', PER: 'wish', NZL: 'wish' },
+			{ JPN: 'visited', PER: 'wish' }
+		);
+		expect(result.marks).toEqual({ JPN: 'theirs', PER: 'together' });
+		expect(result.askThem).toEqual(['JPN']);
 	});
 });

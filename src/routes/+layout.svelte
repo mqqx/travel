@@ -49,7 +49,11 @@
 		<button class="theme" onclick={cycleTheme} title={t.switchTheme} aria-live="polite">
 			{t.theme[theme]}
 		</button>
-		<span class="user">{data.user}</span>
+		{#if data.name}
+			<a class="name" href="/name" title={t.changeName}>{data.name}</a>
+		{/if}
+		<!-- Your own sign-in; nobody else ever sees it -->
+		<span class="user" class:named={data.name}>{data.user}</span>
 		{#if !dev}
 			<!-- Ends the Cloudflare Access session; a full reload, since the path is Cloudflare's, not the app's -->
 			<a class="logout" href="/cdn-cgi/access/logout" data-sveltekit-reload>{t.logout}</a>
@@ -73,6 +77,11 @@
 		--visited: #2e8b62;
 		--lived: #1f4f8c;
 		--wish: #d9930d;
+		/* The comparison: been by both, only by you, only by them, a wish of both */
+		--both: #2e8b62;
+		--mine: #1f4f8c;
+		--theirs: #b5487a;
+		--together: #d9930d;
 		--warn-bg: #fdf3d8;
 		--warn: #7a5a00;
 		--gutter: clamp(1rem, 3vw, 2.5rem);
@@ -91,6 +100,10 @@
 			--visited: #4fbf8a;
 			--lived: #6f9fe6;
 			--wish: #f0b43c;
+			--both: #4fbf8a;
+			--mine: #6f9fe6;
+			--theirs: #e07aa8;
+			--together: #f0b43c;
 			--warn-bg: #3a3215;
 			--warn: #f0d27a;
 			color-scheme: dark;
@@ -107,6 +120,10 @@
 		--visited: #4fbf8a;
 		--lived: #6f9fe6;
 		--wish: #f0b43c;
+		--both: #4fbf8a;
+		--mine: #6f9fe6;
+		--theirs: #e07aa8;
+		--together: #f0b43c;
 		--warn-bg: #3a3215;
 		--warn: #f0d27a;
 		color-scheme: dark;
@@ -207,9 +224,20 @@
 		padding: 0.2rem 0.6rem;
 		font-size: 0.85rem;
 	}
+	.name {
+		font-size: 0.85rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
 	.user {
 		color: var(--muted);
 		font-size: 0.85rem;
+	}
+	/* A phone has room for the name, not for the email too */
+	@media (max-width: 640px) {
+		.user.named {
+			display: none;
+		}
 	}
 	.logout {
 		color: var(--muted);

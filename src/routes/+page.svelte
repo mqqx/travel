@@ -1,4 +1,6 @@
 <script lang="ts">
+	import CountryGroups from '#lib/components/CountryGroups.svelte';
+	import Legend from '#lib/components/Legend.svelte';
 	import WorldMap from '#lib/components/WorldMap.svelte';
 	import {
 		country,
@@ -25,12 +27,7 @@
 	const countries = $derived(sortedCountries(data.locale));
 	const summary = $derived(summarize(visits));
 	const chosen = $derived(selected ? country(selected) : undefined);
-	const marked = $derived(
-		STATUSES.map((status) => ({
-			status,
-			countries: countries.filter((c) => visits[c.id] === status)
-		})).filter((group) => group.countries.length > 0)
-	);
+	const ids = (status: Status) => Object.keys(visits).filter((id) => visits[id] === status);
 
 	function show(id: string) {
 		selected = id;
@@ -67,7 +64,8 @@
 
 <WorldMap
 	bind:this={worldMap}
-	{visits}
+	marks={visits}
+	keys={STATUSES}
 	{selected}
 	locale={data.locale}
 	onselect={(id) => (selected = id)}
@@ -80,11 +78,13 @@
 		<strong>{summary.continents}</strong>
 		{t.continents(summary.continents)}
 	</p>
-	<ul class="legend">
-		{#each STATUSES as status (status)}
-			<li><span class="dot {status}"></span>{t.status[status]} {summary.byStatus[status]}</li>
-		{/each}
-	</ul>
+	<Legend
+		items={STATUSES.map((status) => ({
+			key: status,
+			label: t.status[status],
+			count: summary.byStatus[status]
+		}))}
+	/>
 
 	<form
 		class="search"
@@ -137,20 +137,28 @@
 		<p class="error">{problem}</p>
 	{/if}
 
-	{#each marked as group (group.status)}
-		<details open={group.status !== 'wish'}>
-			<summary>{t.status[group.status]} ({group.countries.length})</summary>
-			<ul class="list">
-				{#each group.countries as c (c.id)}
-					<li>
-						<button class="link" aria-current={c.id === selected} onclick={() => show(c.id)}
-							>{c.name[data.locale]}</button
-						>
-					</li>
+	<CountryGroups
+		groups={STATUSES.map((status) => ({
+			key: status,
+			label: t.status[status],
+			ids: ids(status),
+			open: status !== 'wish'
+		}))}
+		locale={data.locale}
+		{selected}
+		onshow={show}
+	/>
+
+	{#if data.people.length > 0}
+		<section class="people">
+			<h3>{t.people}</h3>
+			<ul>
+				{#each data.people as person (person.mapId)}
+					<li><a href="/maps/{person.mapId}">{person.name}</a></li>
 				{/each}
 			</ul>
-		</details>
-	{/each}
+		</section>
+	{/if}
 </aside>
 
 <style>
@@ -175,33 +183,6 @@
 	.summary {
 		margin: 0 0 0.4rem;
 		font-size: 1.1rem;
-	}
-	.legend {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 0.9rem;
-		margin: 0 0 0.75rem;
-		padding: 0;
-		list-style: none;
-		color: var(--muted);
-		font-size: 0.85rem;
-	}
-	.dot {
-		display: inline-block;
-		width: 0.7rem;
-		height: 0.7rem;
-		border-radius: 50%;
-		margin-right: 0.3rem;
-		vertical-align: -0.05rem;
-	}
-	.dot.visited {
-		background: var(--visited);
-	}
-	.dot.lived {
-		background: var(--lived);
-	}
-	.dot.wish {
-		background: var(--wish);
 	}
 	.search input {
 		width: 100%;
@@ -259,27 +240,20 @@
 	.error {
 		margin: 0.75rem 0 0;
 	}
-	details {
+	.people {
 		margin-top: 0.9rem;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--line);
 	}
-	summary {
-		cursor: pointer;
-		font-weight: 600;
+	.people h3 {
+		margin: 0 0 0.35rem;
+		font-size: 1rem;
 	}
-	.list {
-		margin: 0.35rem 0 0;
+	.people ul {
+		margin: 0;
 		padding: 0;
 		list-style: none;
 		columns: 2;
 		column-gap: 0.75rem;
-	}
-	.link {
-		background: none;
-		color: var(--accent);
-		padding: 0.1rem 0;
-		text-align: left;
-	}
-	.link[aria-current='true'] {
-		font-weight: 600;
 	}
 </style>

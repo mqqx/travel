@@ -57,3 +57,32 @@ export function summarize(visits: Visits): Summary {
 	}
 	return { been: byStatus.visited + byStatus.lived, byStatus, continents: continents.size };
 }
+
+/** How two maps relate per country, as the comparison colours it. */
+export const OVERLAPS = ['both', 'mine', 'theirs', 'together'] as const;
+export type Overlap = (typeof OVERLAPS)[number];
+
+export interface Comparison {
+	/** Been by both, only by me, only by them, or a wish of both; other countries are left out */
+	marks: Record<string, Overlap>;
+	/** My wishes the other person has been to: theirs to tell me about */
+	askThem: string[];
+}
+
+const been = (status: Status | undefined) => status === 'visited' || status === 'lived';
+
+export function compare(mine: Visits, theirs: Visits): Comparison {
+	const marks: Record<string, Overlap> = {};
+	const askThem: string[] = [];
+	for (const id of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+		const me = mine[id];
+		const them = theirs[id];
+		if (been(me) && been(them)) marks[id] = 'both';
+		else if (been(me)) marks[id] = 'mine';
+		else if (been(them)) {
+			marks[id] = 'theirs';
+			if (me === 'wish') askThem.push(id);
+		} else if (me === 'wish' && them === 'wish') marks[id] = 'together';
+	}
+	return { marks, askThem };
+}

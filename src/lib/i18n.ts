@@ -1,4 +1,4 @@
-import type { Continent, Status } from './countries';
+import type { Continent, Overlap, Status } from './countries';
 
 export const LOCALES = ['en', 'de'] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -43,7 +43,30 @@ const en = {
 	hint: 'Tap a country on the map to mark it.',
 	close: 'Close',
 	statusGroup: 'Status',
-	saveFailed: 'Could not be saved. Please try again.'
+	saveFailed: 'Could not be saved. Please try again.',
+	changeName: 'Change the name others see',
+	nameTitle: 'What should others see you as?',
+	nameIntro:
+		'Everyone who can sign in here sees your map under this name. Your email stays hidden.',
+	nameLabel: 'Name',
+	nameSave: 'Save',
+	nameCancel: 'Cancel',
+	nameInvalid: (max: number): string => `Please enter a name of up to ${max} characters.`,
+	nameTaken: 'Someone already has this name. Please pick another one.',
+	people: 'Other maps',
+	back: '← My map',
+	view: { map: 'Map', compare: 'Compare' },
+	viewGroup: 'View',
+	you: 'You',
+	notMarked: 'not marked',
+	overlap: (name: string): Record<Overlap, string> => ({
+		both: 'Both been',
+		mine: 'Only you',
+		theirs: `Only ${name}`,
+		together: 'Shared wish'
+	}),
+	askThem: (name: string): string => `Your wish, ${name} has been`,
+	theirHint: 'Tap a country to see what you both marked.'
 };
 
 export type Messages = typeof en;
@@ -71,7 +94,30 @@ const de: Messages = {
 	hint: 'Ein Land auf der Karte antippen, um es zu markieren.',
 	close: 'Schließen',
 	statusGroup: 'Status',
-	saveFailed: 'Konnte nicht gespeichert werden. Bitte noch einmal versuchen.'
+	saveFailed: 'Konnte nicht gespeichert werden. Bitte noch einmal versuchen.',
+	changeName: 'Den Namen ändern, den andere sehen',
+	nameTitle: 'Unter welchem Namen sollen andere dich sehen?',
+	nameIntro:
+		'Jeder, der sich hier anmelden kann, sieht deine Karte unter diesem Namen. Deine E-Mail bleibt verborgen.',
+	nameLabel: 'Name',
+	nameSave: 'Speichern',
+	nameCancel: 'Abbrechen',
+	nameInvalid: (max) => `Bitte einen Namen mit höchstens ${max} Zeichen eingeben.`,
+	nameTaken: 'Diesen Namen hat schon jemand. Bitte einen anderen wählen.',
+	people: 'Andere Karten',
+	back: '← Meine Karte',
+	view: { map: 'Karte', compare: 'Vergleich' },
+	viewGroup: 'Ansicht',
+	you: 'Du',
+	notMarked: 'nicht markiert',
+	overlap: (name) => ({
+		both: 'Beide waren dort',
+		mine: 'Nur du',
+		theirs: `Nur ${name}`,
+		together: 'Gemeinsamer Wunsch'
+	}),
+	askThem: (name) => `Dein Wunsch, ${name} war dort`,
+	theirHint: 'Ein Land antippen, um zu sehen, was ihr beide markiert habt.'
 };
 
 export const messages: Record<Locale, Messages> = { en, de };

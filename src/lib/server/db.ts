@@ -27,6 +27,16 @@ const MIGRATIONS = [
 		updated_at TEXT NOT NULL DEFAULT (datetime('now')),
 		PRIMARY KEY (map_id, country)
 	);
+	`,
+	// The name others see instead of the email. Only named people are listed for others;
+	// name_key (normalised, lower case) keeps two people from sharing one name.
+	`
+	CREATE TABLE person (
+		email TEXT PRIMARY KEY,
+		name TEXT NOT NULL,
+		name_key TEXT NOT NULL UNIQUE,
+		updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+	);
 	`
 ];
 

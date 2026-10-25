@@ -1,8 +1,8 @@
 # travel
 
 A private travel map: tap the countries you have been to (visited, lived, or a wish) on a
-globe that zooms down to a street map. Every signed-in person gets their own map. Live at
-`travel.hmmr.dev`.
+globe that zooms down to a street map. Every signed-in person gets their own map, can open
+the others' maps read-only and compare them with their own. Live at `travel.hmmr.dev`.
 
 English and German: German when the browser's first language is German, English otherwise;
 the switch in the top bar overrides it and is remembered in a cookie (`pickLocale`,
@@ -27,17 +27,32 @@ place names follow the language. SvelteKit 3 (Svelte 5) on Node 24, SQLite throu
 The MapLibre worker URL is set explicitly (`setWorkerUrl`): MapLibre looks for its worker next to
 its own module, and Vite moves that module both in `vite dev` and in the build.
 
+## People and comparison
+
+Others only ever see a name: on the first visit everyone picks one (`/name`, unique ignoring
+case, changeable from the top bar), and the map stays hidden from others until then. The
+pages and endpoints that show someone else's map work by map id and carry the name only;
+emails stay in the database as the sign-in key.
+
+For now everyone who can sign in sees every named person's map. Who may see whose map is one
+rule, `canView` in `src/lib/server/people.ts`; sharing with chosen friends only would change it
+alone. `/maps/<id>` shows such a map read-only, and its comparison (`compare` in
+`src/lib/countries.ts`) treats visited and lived as "been": both been, only you, only them,
+a shared wish, and your wishes they have been to.
+
 ## Data
 
 `data/travel.db`. A `map` belongs to the email Cloudflare Access signed in (one per person for
-now, created on the first visit); `visit` holds a status per map and country. Migrations are
+now, created on the first visit); `visit` holds a status per map and country; `person` holds
+the name others see. Migrations are
 the `MIGRATIONS` list in `src/lib/server/db.ts`, tracked by `PRAGMA user_version`.
 
 ## Access
 
 [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/applications/configure-apps/self-hosted-apps/)
 in front of `travel.hmmr.dev`, one-time PIN by email, a policy listing the addresses allowed
-in. Adding someone to the policy gives them their own map. The app verifies Access's JWT on
+in. Adding someone to the policy gives them their own map, and lets them see everyone else's
+once they picked a name. The app verifies Access's JWT on
 every request (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`) and refuses everything when they
 aren't set. `/healthz` is the only open path; the static files (the app's code, the country shapes)
 hold nothing personal.
