@@ -75,11 +75,12 @@
 		--accent: #1f5c4a;
 		--accent-soft: #e3efe9;
 		--visited: #2e8b62;
-		--lived: #1f4f8c;
+		/* Violet, never blue: blue reads as water on the colourful and satellite maps */
+		--lived: #6a3fb0;
 		--wish: #d9930d;
 		/* The comparison: been by both, only by you, only by them, a wish of both */
 		--both: #2e8b62;
-		--mine: #1f4f8c;
+		--mine: #6a3fb0;
 		--theirs: #b5487a;
 		--together: #d9930d;
 		--warn-bg: #fdf3d8;
@@ -98,10 +99,10 @@
 			--accent: #7cc4a6;
 			--accent-soft: #23362e;
 			--visited: #4fbf8a;
-			--lived: #6f9fe6;
+			--lived: #b195f0;
 			--wish: #f0b43c;
 			--both: #4fbf8a;
-			--mine: #6f9fe6;
+			--mine: #b195f0;
 			--theirs: #e07aa8;
 			--together: #f0b43c;
 			--warn-bg: #3a3215;
@@ -118,10 +119,10 @@
 		--accent: #7cc4a6;
 		--accent-soft: #23362e;
 		--visited: #4fbf8a;
-		--lived: #6f9fe6;
+		--lived: #b195f0;
 		--wish: #f0b43c;
 		--both: #4fbf8a;
-		--mine: #6f9fe6;
+		--mine: #b195f0;
 		--theirs: #e07aa8;
 		--together: #f0b43c;
 		--warn-bg: #3a3215;

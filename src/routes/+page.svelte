@@ -1,6 +1,7 @@
 <script lang="ts">
 	import CountryGroups from '#lib/components/CountryGroups.svelte';
 	import Legend from '#lib/components/Legend.svelte';
+	import Panel from '#lib/components/Panel.svelte';
 	import WorldMap from '#lib/components/WorldMap.svelte';
 	import {
 		country,
@@ -19,6 +20,7 @@
 	// svelte-ignore state_referenced_locally
 	let visits = $state<Visits>({ ...data.visits });
 	let selected = $state<string | null>(null);
+	let collapsed = $state(false);
 	let problem = $state<string | null>(null);
 	let search = $state('');
 	let worldMap: WorldMap;
@@ -69,16 +71,22 @@
 	{selected}
 	locale={data.locale}
 	mapStyle={data.mapStyle}
-	onselect={(id) => (selected = id)}
+	onselect={(id) => {
+		selected = id;
+		if (id) collapsed = false;
+	}}
+	onmove={() => (collapsed = true)}
 />
 
-<aside class="card">
-	<p class="summary">
-		<strong>{summary.been}</strong>
-		{t.countries(summary.been)} ·
-		<strong>{summary.continents}</strong>
-		{t.continents(summary.continents)}
-	</p>
+<Panel bind:collapsed locale={data.locale}>
+	{#snippet head()}
+		<p class="summary">
+			<strong>{summary.been}</strong>
+			{t.countries(summary.been)} ·
+			<strong>{summary.continents}</strong>
+			{t.continents(summary.continents)}
+		</p>
+	{/snippet}
 	<Legend
 		items={STATUSES.map((status) => ({
 			key: status,
@@ -160,27 +168,9 @@
 			</ul>
 		</section>
 	{/if}
-</aside>
+</Panel>
 
 <style>
-	aside {
-		position: absolute;
-		top: 0.75rem;
-		left: 0.75rem;
-		width: min(20rem, calc(100% - 1.5rem));
-		max-height: calc(100% - 1.5rem);
-		overflow: auto;
-		box-shadow: 0 4px 18px rgb(0 0 0 / 0.12);
-	}
-	/* On a phone the panel sits at the bottom and leaves the globe the upper half; it stays
-	   above the map's credits, which OpenStreetMap's licence wants visible */
-	@media (max-width: 640px) {
-		aside {
-			top: auto;
-			bottom: 2.25rem;
-			max-height: 45%;
-		}
-	}
 	.summary {
 		margin: 0 0 0.4rem;
 		font-size: 1.1rem;

@@ -68,6 +68,8 @@ const en = {
 	}),
 	askThem: (name: string): string => `Your wish, ${name} has been`,
 	theirHint: 'Tap a country to see what you both marked.',
+	showPanel: 'Show the panel',
+	hidePanel: 'Fold the panel away',
 	mapStyle: 'Map style',
 	mapStyleHint: 'How should the map look? You can switch any time with the button on the map.',
 	mapStyles: { plain: 'Plain', colorful: 'Colorful', satellite: 'Satellite' } satisfies Record<
@@ -125,6 +127,8 @@ const de: Messages = {
 	}),
 	askThem: (name) => `Dein Wunsch, ${name} war dort`,
 	theirHint: 'Ein Land antippen, um zu sehen, was ihr beide markiert habt.',
+	showPanel: 'Bereich aufklappen',
+	hidePanel: 'Bereich einklappen',
 	mapStyle: 'Kartenstil',
 	mapStyleHint:
 		'Wie soll die Karte aussehen? Umschalten geht jederzeit über den Knopf auf der Karte.',

@@ -28,9 +28,11 @@
 		/** The look the person picked; switching it here saves it for them */
 		mapStyle: MapStyle;
 		onselect: (id: string | null) => void;
+		/** The person starts moving the map (not the camera flying to a country) */
+		onmove?: () => void;
 	}
 
-	let { marks, keys, selected, locale, mapStyle, onselect }: Props = $props();
+	let { marks, keys, selected, locale, mapStyle, onselect, onmove }: Props = $props();
 
 	const t = $derived(messages[locale]);
 
@@ -116,8 +118,10 @@
 
 	function addCountries() {
 		if (!map || !shapes) return;
-		// On the photo a country gets a lighter wash and an outline, so the landscape shows through
+		// On the photo a country gets a lighter wash, so the landscape shows through; on both
+		// detailed looks an outline keeps a marked country's border from drowning in its colour
 		const photo = style === 'satellite';
+		const outlined = style !== 'plain';
 		// Below the first label layer, so place names stay readable on top of the colours
 		const labels = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
 		const hover = ['boolean', ['feature-state', 'hover'], false];
@@ -139,7 +143,7 @@
 			},
 			labels
 		);
-		if (photo) {
+		if (outlined) {
 			map.addLayer(
 				{
 					id: 'country-outline',
@@ -147,7 +151,7 @@
 					source: SOURCE,
 					paint: {
 						'line-color': fillColor(),
-						'line-width': 2,
+						'line-width': photo ? 2 : 1.5,
 						'line-opacity': ['case', ['!=', status, ''], 1, 0]
 					} as never
 				},
@@ -276,6 +280,9 @@
 			);
 			applyStyle();
 
+			map.on('movestart', (e) => {
+				if (e.originalEvent) onmove?.();
+			});
 			map.on('click', (e) => {
 				const hit = map?.queryRenderedFeatures(e.point, { layers: ['country-fill'] })[0];
 				onselect(hit ? String(hit.properties.id) : null);
