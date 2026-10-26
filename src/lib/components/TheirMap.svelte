@@ -22,12 +22,17 @@
 		mine: Visits;
 		locale: Locale;
 		mapStyle: MapStyle;
+		/** Opens on the comparison rather than their map */
+		comparing?: boolean;
+		/** Where the viewer edits this map, when they manage it */
+		editHref?: string;
 	}
 
 	/** Someone else's map, read-only, next to the viewer's own for the comparison. */
-	let { person, theirs, mine, locale, mapStyle }: Props = $props();
+	let { person, theirs, mine, locale, mapStyle, comparing = false, editHref }: Props = $props();
 
-	let view = $state<'map' | 'compare'>('map');
+	// svelte-ignore state_referenced_locally
+	let view = $state<'map' | 'compare'>(comparing ? 'compare' : 'map');
 	let selected = $state<string | null>(null);
 	let collapsed = $state(false);
 	let worldMap: WorldMap;
@@ -66,6 +71,9 @@
 	{#snippet head()}
 		<a class="back" href="/">{t.back}</a>
 		<h1>{person}</h1>
+		{#if editHref}
+			<a class="edit" href={editHref}>{t.editMap}</a>
+		{/if}
 		<p class="summary">
 			<strong>{summary.been}</strong>
 			{t.countries(summary.been)} ·
@@ -149,6 +157,11 @@
 </Panel>
 
 <style>
+	.edit {
+		display: inline-block;
+		margin-bottom: 0.4rem;
+		font-size: 0.9rem;
+	}
 	.back {
 		font-size: 0.85rem;
 		text-decoration: none;

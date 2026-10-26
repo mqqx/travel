@@ -9,8 +9,8 @@
 	const t = $derived(messages[data.locale]);
 </script>
 
-<!-- Keyed, so switching from one map to the next starts from that map's marks -->
-{#key data.mapId}
+<!-- Keyed, so switching to another map, or between editing and comparing, starts afresh -->
+{#key `${data.mapId}-${data.editable}`}
 	{#if data.editable}
 		<MapEditor
 			mapId={data.mapId}
@@ -22,6 +22,7 @@
 				<a class="back" href="/">{t.back}</a>
 				<p class="editing">
 					{t.editingFor(data.person)} ·
+					<a href="/maps/{data.mapId}?compare">{t.compareWith}</a> ·
 					<a href="/people/{data.mapId}">{t.personSettings}</a>
 				</p>
 			{/snippet}
@@ -33,6 +34,8 @@
 			mine={data.mine}
 			locale={data.locale}
 			mapStyle={data.mapStyle}
+			comparing={data.comparing}
+			editHref={data.managed ? `/maps/${data.mapId}` : undefined}
 		/>
 	{/if}
 {/key}

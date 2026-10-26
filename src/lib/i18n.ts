@@ -82,6 +82,8 @@ const en = {
 	addPerson: 'Add a person …',
 	editingFor: (name: string): string => `You're editing ${name}'s map`,
 	personSettings: 'Name and who may edit',
+	compareWith: 'Compare with you',
+	editMap: '✎ Edit this map',
 	personNewTitle: 'Add a person',
 	personIntro:
 		"For someone who doesn't sign in themselves, like a child. You keep their map, and everyone sees it under this name.",
@@ -151,6 +153,8 @@ const de: Messages = {
 	addPerson: 'Person hinzufügen …',
 	editingFor: (name) => `Du bearbeitest die Karte von ${name}`,
 	personSettings: 'Name und wer bearbeiten darf',
+	compareWith: 'Mit dir vergleichen',
+	editMap: '✎ Diese Karte bearbeiten',
 	personNewTitle: 'Person hinzufügen',
 	personIntro:
 		'Für jemanden, der sich nicht selbst anmeldet, etwa ein Kind. Du führst die Karte, und alle sehen sie unter diesem Namen.',

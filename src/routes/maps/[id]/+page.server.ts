@@ -6,22 +6,25 @@ import type { PageServerLoad } from './$types';
 
 /**
  * Another map: editable for the people its owner is managed by, else read-only next to the
- * viewer's own for the comparison.
+ * viewer's own for the comparison. `?compare` shows a managed map that way too.
  */
-export const load: PageServerLoad = ({ locals, params }) => {
+export const load: PageServerLoad = ({ locals, params, url }) => {
 	const mine = mapOf(db(), locals.user);
 	const id = Number(params.id);
 	if (id === mine.id) redirect(303, '/');
 	if (!Number.isSafeInteger(id)) error(404, notFound(locals.locale));
 
 	const managed = editableMap(db(), locals.user, id);
-	if (managed) {
+	const comparing = url.searchParams.has('compare');
+	if (managed && !comparing) {
 		return { editable: true as const, mapId: id, person: managed.name, visits: visits(db(), id) };
 	}
 	const theirs = viewableMap(db(), locals.user, id);
 	if (!theirs) error(404, notFound(locals.locale));
 	return {
 		editable: false as const,
+		managed: Boolean(managed),
+		comparing,
 		mapId: id,
 		person: theirs.name,
 		theirs: visits(db(), id),

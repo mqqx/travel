@@ -53,7 +53,8 @@ behind the name in the top bar adds one (`/people/new`) and switches between you
 theirs. Their `person` row is keyed `managed:<uuid>` instead of an email, and `manager` lists
 the logins that may edit it; each of them can rename the person and pick who else may edit
 (`/people/<map id>`, chosen by name, never by email). For everyone else it is an ordinary named
-map. `editableMap` in `src/lib/server/people.ts` is the rule for who may change a map, and
+map; its managers open it for editing, and `?compare` shows them the comparison instead.
+`editableMap` in `src/lib/server/people.ts` is the rule for who may change a map, and
 `PUT /api/visits/<country>` takes the map id it changes. Once such a person signs in, moving
 the map to their login means dropping its `manager` rows and setting their email as the key in
 `person` and as the `map` owner.
