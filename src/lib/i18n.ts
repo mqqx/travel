@@ -75,7 +75,19 @@ const en = {
 	mapStyles: { plain: 'Plain', colorful: 'Colorful', satellite: 'Satellite' } satisfies Record<
 		MapStyle,
 		string
-	>
+	>,
+	switchMap: 'Switch map',
+	myMap: 'My map',
+	yourName: 'Your name and map style',
+	addPerson: 'Add a person …',
+	editingFor: (name: string): string => `You're editing ${name}'s map`,
+	personSettings: 'Name and who may edit',
+	personNewTitle: 'Add a person',
+	personIntro:
+		"For someone who doesn't sign in themselves, like a child. You keep their map, and everyone sees it under this name.",
+	managersLabel: 'Who else may edit',
+	managersHint: 'Everyone else who has signed in and picked a name.',
+	noLogins: 'Nobody else has signed in yet. You can add them here later.'
 };
 
 export type Messages = typeof en;
@@ -132,7 +144,19 @@ const de: Messages = {
 	mapStyle: 'Kartenstil',
 	mapStyleHint:
 		'Wie soll die Karte aussehen? Umschalten geht jederzeit über den Knopf auf der Karte.',
-	mapStyles: { plain: 'Schlicht', colorful: 'Bunt', satellite: 'Satellit' }
+	mapStyles: { plain: 'Schlicht', colorful: 'Bunt', satellite: 'Satellit' },
+	switchMap: 'Karte wechseln',
+	myMap: 'Meine Karte',
+	yourName: 'Dein Name und Kartenstil',
+	addPerson: 'Person hinzufügen …',
+	editingFor: (name) => `Du bearbeitest die Karte von ${name}`,
+	personSettings: 'Name und wer bearbeiten darf',
+	personNewTitle: 'Person hinzufügen',
+	personIntro:
+		'Für jemanden, der sich nicht selbst anmeldet, etwa ein Kind. Du führst die Karte, und alle sehen sie unter diesem Namen.',
+	managersLabel: 'Wer darf noch bearbeiten',
+	managersHint: 'Alle anderen, die sich angemeldet und einen Namen gewählt haben.',
+	noLogins: 'Noch hat sich niemand sonst angemeldet. Du kannst sie später hier hinzufügen.'
 };
 
 export const messages: Record<Locale, Messages> = { en, de };

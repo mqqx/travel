@@ -46,6 +46,18 @@ alone. `/maps/<id>` shows such a map read-only, and its comparison (`compare` in
 `src/lib/countries.ts`) treats visited and lived as "been": both been, only you, only them,
 a shared wish, and your wishes they have been to.
 
+## People who don't sign in
+
+A person can keep the map of someone who never signs in themselves, like a child: the menu
+behind the name in the top bar adds one (`/people/new`) and switches between your map and
+theirs. Their `person` row is keyed `managed:<uuid>` instead of an email, and `manager` lists
+the logins that may edit it; each of them can rename the person and pick who else may edit
+(`/people/<map id>`, chosen by name, never by email). For everyone else it is an ordinary named
+map. `editableMap` in `src/lib/server/people.ts` is the rule for who may change a map, and
+`PUT /api/visits/<country>` takes the map id it changes. Once such a person signs in, moving
+the map to their login means dropping its `manager` rows and setting their email as the key in
+`person` and as the `map` owner.
+
 ## Data
 
 `data/travel.db`. A `map` belongs to the email Cloudflare Access signed in (one per person for

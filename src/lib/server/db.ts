@@ -42,6 +42,16 @@ const MIGRATIONS = [
 	`
 	ALTER TABLE person ADD COLUMN map_style TEXT NOT NULL DEFAULT 'colorful'
 		CHECK (map_style IN ('plain', 'colorful', 'satellite'));
+	`,
+	// People who never sign in themselves, like a child: their person row is keyed
+	// 'managed:<uuid>' instead of an email, and these logins may edit their map
+	`
+	CREATE TABLE manager (
+		person TEXT NOT NULL REFERENCES person(email) ON DELETE CASCADE,
+		manager TEXT NOT NULL,
+		PRIMARY KEY (person, manager)
+	);
+	CREATE INDEX manager_by ON manager(manager);
 	`
 ];
 

@@ -1,15 +1,32 @@
 import { db } from '#lib/server/app.ts';
 import { mapOf, visits } from '#lib/server/maps.ts';
-import { viewableMap } from '#lib/server/people.ts';
+import { editableMap, viewableMap } from '#lib/server/people.ts';
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
-/** Someone else's map, read-only, next to the viewer's own for the comparison. */
+/**
+ * Another map: editable for the people its owner is managed by, else read-only next to the
+ * viewer's own for the comparison.
+ */
 export const load: PageServerLoad = ({ locals, params }) => {
 	const mine = mapOf(db(), locals.user);
 	const id = Number(params.id);
 	if (id === mine.id) redirect(303, '/');
-	const theirs = Number.isSafeInteger(id) ? viewableMap(db(), locals.user, id) : undefined;
-	if (!theirs) error(404, locals.locale === 'de' ? 'Karte nicht gefunden' : 'Map not found');
-	return { person: theirs.name, theirs: visits(db(), id), mine: visits(db(), mine.id) };
+	if (!Number.isSafeInteger(id)) error(404, notFound(locals.locale));
+
+	const managed = editableMap(db(), locals.user, id);
+	if (managed) {
+		return { editable: true as const, mapId: id, person: managed.name, visits: visits(db(), id) };
+	}
+	const theirs = viewableMap(db(), locals.user, id);
+	if (!theirs) error(404, notFound(locals.locale));
+	return {
+		editable: false as const,
+		mapId: id,
+		person: theirs.name,
+		theirs: visits(db(), id),
+		mine: visits(db(), mine.id)
+	};
 };
+
+const notFound = (locale: string) => (locale === 'de' ? 'Karte nicht gefunden' : 'Map not found');
