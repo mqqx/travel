@@ -17,6 +17,7 @@
 			importHref="/import?map={data.mapId}"
 			initial={data.visits}
 			initialStays={data.stays}
+			initialResidences={data.residences}
 			locale={data.locale}
 			mapStyle={data.mapStyle}
 		>
@@ -34,6 +35,7 @@
 			person={data.person}
 			theirs={data.theirs}
 			theirStays={data.theirStays}
+			theirResidences={data.theirResidences}
 			mine={data.mine}
 			locale={data.locale}
 			mapStyle={data.mapStyle}

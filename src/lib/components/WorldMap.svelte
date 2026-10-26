@@ -3,8 +3,9 @@
 	// MapLibre finds its worker next to its own module, which Vite moves when it bundles it
 	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 	import StyleChoice from '#lib/components/StyleChoice.svelte';
-	import { largestBox, type Box } from '#lib/geo.ts';
+	import { centre, largestBox, neighbours, type Box, type Padding, type Point } from '#lib/geo.ts';
 	import { messages, type Locale } from '#lib/i18n.ts';
+	import type { Places } from '#lib/journey.ts';
 	import type { MapStyle } from '#lib/styles.ts';
 	import type { FeatureCollection } from 'geojson';
 	import type {
@@ -68,6 +69,8 @@
 	let shapes: GeoJSONSourceSpecification['data'] | undefined;
 	// Where to fly to per country
 	const bounds = new Map<string, Box>();
+	// Where the journey lands per country; worked out on its first play
+	let places: Places | undefined;
 	// Bumped on every style load, so the effects below re-apply what a new style forgot
 	let styleVersion = $state(0);
 	let hovered: string | null = null;
@@ -231,16 +234,33 @@
 		}
 	}
 
+	/** Keeps what the camera shows clear of the panel: on the left on a wide screen, at the bottom on a phone. */
+	function padding(): Padding {
+		return container.clientWidth > 640
+			? { top: 60, right: 60, bottom: 60, left: 380 }
+			: { top: 40, right: 30, bottom: container.clientHeight * 0.5, left: 30 };
+	}
+
 	/** Moves the camera to a country. */
 	export function flyTo(id: string) {
 		const box = bounds.get(id);
 		if (!map || !box) return;
-		// Keep the country clear of the panel: on the left on a wide screen, at the bottom on a phone
-		const wide = container.clientWidth > 640;
-		const padding = wide
-			? { top: 60, right: 60, bottom: 60, left: 380 }
-			: { top: 40, right: 30, bottom: container.clientHeight * 0.5, left: 30 };
-		map.fitBounds(box, { padding, maxZoom: 5.5 });
+		map.fitBounds(box, { padding: padding(), maxZoom: 5.5 });
+	}
+
+	/** The map and where the countries are, for playing a journey; undefined until loaded. */
+	export function geography(): { map: MapLibre; places: Places; padding: Padding } | undefined {
+		if (!map || !shapes) return undefined;
+		if (!places) {
+			const collection = shapes as FeatureCollection;
+			const centres = new Map<string, Point>();
+			for (const feature of collection.features) {
+				const point = centre(feature.geometry);
+				if (point) centres.set(String(feature.properties?.id), point);
+			}
+			places = { centres, neighbours: neighbours(collection) };
+		}
+		return { map, places, padding: padding() };
 	}
 
 	onMount(() => {

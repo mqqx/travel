@@ -13,6 +13,7 @@
 	importHref="/import"
 	initial={data.visits}
 	initialStays={data.stays}
+	initialResidences={data.residences}
 	locale={data.locale}
 	mapStyle={data.mapStyle}
 >

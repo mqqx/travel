@@ -65,6 +65,12 @@ const MIGRATIONS = [
 		created_at TEXT NOT NULL DEFAULT (datetime('now')),
 		UNIQUE (map_id, country, from_day, to_day)
 	);
+	`,
+	// When someone lived in a country marked lived (YYYY-MM-DD); no lived_until while they
+	// still live there. Cleared when the country stops being lived.
+	`
+	ALTER TABLE visit ADD COLUMN lived_from TEXT;
+	ALTER TABLE visit ADD COLUMN lived_until TEXT;
 	`
 ];
 

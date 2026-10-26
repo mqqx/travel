@@ -1,6 +1,8 @@
 <script lang="ts">
 	import CountryGroups from '#lib/components/CountryGroups.svelte';
+	import JourneyPlayer from '#lib/components/JourneyPlayer.svelte';
 	import Legend from '#lib/components/Legend.svelte';
+	import LivedDates from '#lib/components/LivedDates.svelte';
 	import Panel from '#lib/components/Panel.svelte';
 	import StayList from '#lib/components/StayList.svelte';
 	import WorldMap from '#lib/components/WorldMap.svelte';
@@ -14,7 +16,14 @@
 		type Visits
 	} from '#lib/countries.ts';
 	import { messages, type Locale } from '#lib/i18n.ts';
-	import type { Stay } from '#lib/stays.ts';
+	import { stops } from '#lib/journey.ts';
+	import {
+		formatResidence,
+		inResidenceOrder,
+		type Residence,
+		type Residences,
+		type Stay
+	} from '#lib/stays.ts';
 	import type { MapStyle } from '#lib/styles.ts';
 	import type { Snippet } from 'svelte';
 
@@ -24,6 +33,7 @@
 		/** The marks when the page loaded; changed here from then on */
 		initial: Visits;
 		initialStays: Stay[];
+		initialResidences: Residences;
 		locale: Locale;
 		mapStyle: MapStyle;
 		/** The import page for this map */
@@ -34,24 +44,44 @@
 		children?: Snippet;
 	}
 
-	let { mapId, importHref, initial, initialStays, locale, mapStyle, intro, children }: Props =
-		$props();
+	let {
+		mapId,
+		importHref,
+		initial,
+		initialStays,
+		initialResidences,
+		locale,
+		mapStyle,
+		intro,
+		children
+	}: Props = $props();
 
 	// svelte-ignore state_referenced_locally
 	let visits = $state<Visits>({ ...initial });
 	// svelte-ignore state_referenced_locally
 	let stays = $state<Stay[]>([...initialStays]);
+	// svelte-ignore state_referenced_locally
+	let residences = $state<Residences>({ ...initialResidences });
+	/** While the journey plays, the countries it has reached */
+	let reached = $state<Visits | null>(null);
 	let selected = $state<string | null>(null);
 	let collapsed = $state(false);
 	let problem = $state<string | null>(null);
 	let search = $state('');
 	let worldMap: WorldMap;
+	let player: JourneyPlayer;
 
 	const t = $derived(messages[locale]);
 	const countries = $derived(sortedCountries(locale));
 	const summary = $derived(summarize(visits));
 	const chosen = $derived(selected ? country(selected) : undefined);
 	const ids = (status: Status) => Object.keys(visits).filter((id) => visits[id] === status);
+	const route = $derived(stops(stays, residences, new Date().toISOString().slice(0, 10)));
+	const livedNotes = $derived(
+		Object.fromEntries(
+			Object.entries(residences).map(([id, r]) => [id, formatResidence(r, locale)])
+		)
+	);
 
 	function show(id: string) {
 		selected = id;
@@ -90,11 +120,33 @@
 		else problem = t.saveFailed;
 	}
 
+	/** Saves when someone lived in a country; null forgets the dates. */
+	async function saveResidence(id: string, residence: Residence | null): Promise<boolean> {
+		problem = null;
+		try {
+			const response = await fetch(`/api/visits/${id}/lived`, {
+				method: 'PUT',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ residence, map: mapId })
+			});
+			if (!response.ok) throw new Error(`HTTP ${response.status}`);
+			if (residence) residences[id] = residence;
+			else delete residences[id];
+			return true;
+		} catch {
+			problem = t.saveFailed;
+			return false;
+		}
+	}
+
 	/** Shows the change at once and takes it back if the server refuses it. */
 	async function mark(id: string, status: Status | null) {
 		const before = visits[id] ?? null;
+		const dates = residences[id];
 		if (status) visits[id] = status;
 		else delete visits[id];
+		// The server forgets the lived dates once a country stops being lived
+		if (status !== before) delete residences[id];
 		problem = null;
 		try {
 			const response = await fetch(`/api/visits/${id}`, {
@@ -106,6 +158,7 @@
 		} catch {
 			if (before) visits[id] = before;
 			else delete visits[id];
+			if (dates) residences[id] = dates;
 			problem = t.saveFailed;
 		}
 	}
@@ -113,7 +166,7 @@
 
 <WorldMap
 	bind:this={worldMap}
-	marks={visits}
+	marks={reached ?? visits}
 	keys={STATUSES}
 	{selected}
 	{locale}
@@ -123,6 +176,19 @@
 		if (id) collapsed = false;
 	}}
 	onmove={() => (collapsed = true)}
+/>
+
+<JourneyPlayer
+	bind:this={player}
+	bind:reached
+	{route}
+	geography={() => worldMap.geography()}
+	marks={visits}
+	{locale}
+	onstart={() => {
+		selected = null;
+		collapsed = true;
+	}}
 />
 
 <Panel bind:collapsed {locale}>
@@ -185,6 +251,13 @@
 					</button>
 				{/each}
 			</div>
+			{#if visits[chosen.id] === 'lived'}
+				<LivedDates
+					residence={residences[chosen.id]}
+					{locale}
+					onsave={(r) => saveResidence(chosen.id, r)}
+				/>
+			{/if}
 			<StayList
 				stays={stays.filter((s) => s.country === chosen.id)}
 				{locale}
@@ -201,16 +274,25 @@
 	{/if}
 
 	<CountryGroups
-		groups={STATUSES.map((status) => ({
-			key: status,
-			label: t.status[status],
-			ids: ids(status),
-			open: status !== 'wish'
-		}))}
+		groups={STATUSES.map((status) =>
+			status === 'lived' && Object.keys(residences).length > 0
+				? {
+						key: status,
+						label: t.status[status],
+						ids: inResidenceOrder(ids(status), residences),
+						open: true,
+						notes: livedNotes
+					}
+				: { key: status, label: t.status[status], ids: ids(status), open: status !== 'wish' }
+		)}
 		{locale}
 		{selected}
 		onshow={show}
 	/>
+
+	{#if route.length > 1}
+		<button class="secondary play" onclick={() => player.play()}>{t.journeyPlay}</button>
+	{/if}
 
 	<p class="import">
 		<a href={importHref}>{t.importLink}</a>
@@ -276,6 +358,9 @@
 	}
 	.status.wish[aria-pressed='true'] {
 		background: var(--wish);
+	}
+	.play {
+		margin-top: 0.9rem;
 	}
 	.import {
 		margin: 0.9rem 0 0;

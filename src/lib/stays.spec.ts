@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { daysBetween, formatStay, isDay } from './stays';
+import {
+	daysBetween,
+	formatResidence,
+	formatStay,
+	inResidenceOrder,
+	isDay,
+	isResidence
+} from './stays';
 
 describe('isDay', () => {
 	it('shouldAcceptOnlyRealDays_whenChecked', () => {
@@ -25,5 +32,33 @@ describe('formatStay', () => {
 describe('daysBetween', () => {
 	it('shouldCountCalendarDays_whenAcrossAMonth', () => {
 		expect(daysBetween('2024-02-27', '2024-03-02')).toBe(4);
+	});
+});
+
+describe('isResidence', () => {
+	it('shouldAcceptAStartAndAnOptionalEnd_whenChecked', () => {
+		expect(isResidence({ from: '2015-09-01', until: null })).toBe(true);
+		expect(isResidence({ from: '2015-09-01', until: '2019-06-30' })).toBe(true);
+		expect(isResidence({ from: '2015-09-01', until: '2014-01-01' })).toBe(false);
+		expect(isResidence({ from: null, until: '2014-01-01' })).toBe(false);
+		expect(isResidence(null)).toBe(false);
+	});
+});
+
+describe('formatResidence', () => {
+	it('shouldSaySince_whenSomeoneStillLivesThere', () => {
+		expect(formatResidence({ from: '2015-09-01', until: null }, 'en')).toBe('since Sep 1, 2015');
+		expect(formatResidence({ from: '2015-09-01', until: null }, 'de')).toBe('seit 1. Sept. 2015');
+	});
+});
+
+describe('inResidenceOrder', () => {
+	it('shouldListHomesByWhenTheyStarted_whenSomeHaveDates', () => {
+		expect(
+			inResidenceOrder(['AUT', 'ESP', 'DEU'], {
+				ESP: { from: '2015-09-01', until: null },
+				DEU: { from: '1990-05-01', until: '2015-08-31' }
+			})
+		).toEqual(['DEU', 'ESP', 'AUT']);
 	});
 });

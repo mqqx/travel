@@ -1,6 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { openDb, type Db } from './db';
-import { mapOf, setVisit, UnknownCountry, visits } from './maps';
+import {
+	mapOf,
+	NotLived,
+	residences,
+	setResidence,
+	setVisit,
+	UnknownCountry,
+	visits
+} from './maps';
 
 let db: Db;
 
@@ -43,5 +51,38 @@ describe('setVisit', () => {
 	it('shouldRefuse_whenTheCountryIsUnknown', () => {
 		const map = mapOf(db, 'tom@example.com').id;
 		expect(() => setVisit(db, map, 'XXX', 'visited')).toThrow(UnknownCountry);
+	});
+});
+
+describe('setResidence', () => {
+	it('shouldKeepTheDates_whenTheCountryIsLived', () => {
+		const map = mapOf(db, 'tom@example.com').id;
+		setVisit(db, map, 'DEU', 'lived');
+		setVisit(db, map, 'ESP', 'lived');
+		setResidence(db, map, 'DEU', { from: '1990-05-01', until: '2015-08-31' });
+		setResidence(db, map, 'ESP', { from: '2015-09-01', until: null });
+		expect(residences(db, map)).toEqual({
+			DEU: { from: '1990-05-01', until: '2015-08-31' },
+			ESP: { from: '2015-09-01', until: null }
+		});
+	});
+
+	it('shouldForgetTheDates_whenTheCountryStopsBeingLived', () => {
+		const map = mapOf(db, 'tom@example.com').id;
+		setVisit(db, map, 'DEU', 'lived');
+		setResidence(db, map, 'DEU', { from: '1990-05-01', until: null });
+		setVisit(db, map, 'DEU', 'lived');
+		expect(residences(db, map)).toEqual({ DEU: { from: '1990-05-01', until: null } });
+		setVisit(db, map, 'DEU', 'visited');
+		setVisit(db, map, 'DEU', 'lived');
+		expect(residences(db, map)).toEqual({});
+	});
+
+	it('shouldRefuse_whenTheCountryIsNotLived', () => {
+		const map = mapOf(db, 'tom@example.com').id;
+		setVisit(db, map, 'FRA', 'visited');
+		expect(() => setResidence(db, map, 'FRA', { from: '2001-01-01', until: null })).toThrow(
+			NotLived
+		);
 	});
 });

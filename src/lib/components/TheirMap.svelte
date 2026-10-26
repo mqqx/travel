@@ -1,6 +1,8 @@
 <script lang="ts">
 	import CountryGroups from '#lib/components/CountryGroups.svelte';
+	import JourneyPlayer from '#lib/components/JourneyPlayer.svelte';
 	import Legend from '#lib/components/Legend.svelte';
+	import LivedDates from '#lib/components/LivedDates.svelte';
 	import Panel from '#lib/components/Panel.svelte';
 	import StayList from '#lib/components/StayList.svelte';
 	import WorldMap from '#lib/components/WorldMap.svelte';
@@ -15,13 +17,15 @@
 		type Visits
 	} from '#lib/countries.ts';
 	import { messages, type Locale } from '#lib/i18n.ts';
-	import type { Stay } from '#lib/stays.ts';
+	import { stops } from '#lib/journey.ts';
+	import { formatResidence, inResidenceOrder, type Residences, type Stay } from '#lib/stays.ts';
 	import type { MapStyle } from '#lib/styles.ts';
 
 	interface Props {
 		person: string;
 		theirs: Visits;
 		theirStays: Stay[];
+		theirResidences: Residences;
 		mine: Visits;
 		locale: Locale;
 		mapStyle: MapStyle;
@@ -36,6 +40,7 @@
 		person,
 		theirs,
 		theirStays,
+		theirResidences,
 		mine,
 		locale,
 		mapStyle,
@@ -48,12 +53,22 @@
 	let selected = $state<string | null>(null);
 	let collapsed = $state(false);
 	let worldMap: WorldMap;
+	let player: JourneyPlayer;
+	/** While their journey plays, the countries it has reached */
+	let reached = $state<Visits | null>(null);
 
 	const t = $derived(messages[locale]);
 	const summary = $derived(summarize(theirs));
 	const comparison = $derived(compare(mine, theirs));
 	const overlap = $derived(t.overlap(person));
 	const chosen = $derived(selected ? country(selected) : undefined);
+
+	const route = $derived(stops(theirStays, theirResidences, new Date().toISOString().slice(0, 10)));
+	const livedNotes = $derived(
+		Object.fromEntries(
+			Object.entries(theirResidences).map(([id, r]) => [id, formatResidence(r, locale)])
+		)
+	);
 
 	const byStatus = (status: Status) => Object.keys(theirs).filter((id) => theirs[id] === status);
 	const byOverlap = (key: Overlap) =>
@@ -67,8 +82,8 @@
 
 <WorldMap
 	bind:this={worldMap}
-	marks={view === 'map' ? theirs : comparison.marks}
-	keys={view === 'map' ? STATUSES : OVERLAPS}
+	marks={reached ?? (view === 'map' ? theirs : comparison.marks)}
+	keys={reached || view === 'map' ? STATUSES : OVERLAPS}
 	{selected}
 	{locale}
 	{mapStyle}
@@ -77,6 +92,19 @@
 		if (id) collapsed = false;
 	}}
 	onmove={() => (collapsed = true)}
+/>
+
+<JourneyPlayer
+	bind:this={player}
+	bind:reached
+	{route}
+	geography={() => worldMap.geography()}
+	marks={theirs}
+	{locale}
+	onstart={() => {
+		selected = null;
+		collapsed = true;
+	}}
 />
 
 <Panel bind:collapsed {locale}>
@@ -130,6 +158,7 @@
 				<dt>{t.you}</dt>
 				<dd>{mine[chosen.id] ? t.status[mine[chosen.id]] : t.notMarked}</dd>
 			</dl>
+			<LivedDates residence={theirResidences[chosen.id]} {locale} />
 			<StayList stays={theirStays.filter((s) => s.country === chosen.id)} {locale} />
 		</section>
 	{:else}
@@ -138,12 +167,17 @@
 
 	{#if view === 'map'}
 		<CountryGroups
-			groups={STATUSES.map((status) => ({
-				key: status,
-				label: t.status[status],
-				ids: byStatus(status),
-				open: status !== 'wish'
-			}))}
+			groups={STATUSES.map((status) =>
+				status === 'lived' && Object.keys(theirResidences).length > 0
+					? {
+							key: status,
+							label: t.status[status],
+							ids: inResidenceOrder(byStatus(status), theirResidences),
+							open: true,
+							notes: livedNotes
+						}
+					: { key: status, label: t.status[status], ids: byStatus(status), open: status !== 'wish' }
+			)}
 			{locale}
 			{selected}
 			onshow={show}
@@ -166,6 +200,10 @@
 			{selected}
 			onshow={show}
 		/>
+	{/if}
+
+	{#if route.length > 1}
+		<button class="secondary play" onclick={() => player.play()}>{t.journeyPlay}</button>
 	{/if}
 </Panel>
 
@@ -219,6 +257,9 @@
 		padding: 0 0.55rem;
 		font-size: 1.1rem;
 		line-height: 1.6;
+	}
+	.play {
+		margin-top: 0.9rem;
 	}
 	dl {
 		display: grid;

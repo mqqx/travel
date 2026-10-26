@@ -1,0 +1,382 @@
+<script lang="ts">
+	import { country, type Visits } from '#lib/countries.ts';
+	import { bearing, type Padding, type Point } from '#lib/geo.ts';
+	import { messages, type Locale } from '#lib/i18n.ts';
+	import {
+		along,
+		legs,
+		pathUpTo,
+		type Leg,
+		type Mode,
+		type Places,
+		type Stop
+	} from '#lib/journey.ts';
+	import { formatStay } from '#lib/stays.ts';
+	import type { FeatureCollection } from 'geojson';
+	import type { GeoJSONSource, Map as MapLibre, MapLibreEvent, Marker } from 'maplibre-gl';
+	import { onDestroy } from 'svelte';
+
+	interface Props {
+		/** The countries in the order they were reached */
+		route: Stop[];
+		/** The map to play on, from `WorldMap.geography` */
+		geography: () => { map: MapLibre; places: Places; padding: Padding } | undefined;
+		/** Each country's mark, to colour it once the journey has got there */
+		marks: Visits;
+		locale: Locale;
+		/** While playing, the marks of the countries reached so far; null otherwise */
+		reached: Visits | null;
+		/** Playing starts; the panel can make room */
+		onstart?: () => void;
+	}
+
+	let { route, geography, marks, locale, reached = $bindable(), onstart }: Props = $props();
+
+	const t = $derived(messages[locale]);
+
+	const SOURCE = 'journey';
+	const LAYERS = ['journey-casing', 'journey-car', 'journey-plane'];
+	const SPEEDS = [1, 2, 4];
+	const DWELL_MS = 900;
+	const INTRO_MS = 1500;
+
+	// Material Symbols (Apache 2.0): an airliner pointing up, a car seen from the front
+	const ICONS: Record<Mode, string> = {
+		plane:
+			'<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>',
+		car: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>'
+	};
+
+	type Segment =
+		| { kind: 'dwell'; leg: number; ms: number }
+		| { kind: 'leg'; leg: number; ms: number; zoom: number; fromZoom: number };
+
+	let open = $state(false);
+	let paused = $state(false);
+	let done = $state(false);
+	let speed = $state(1);
+	/** What the caption shows: the stop being reached and how far along the route it is */
+	let current = $state<{ stop: Stop; mode: Mode | null; step: number; of: number } | null>(null);
+
+	let map: MapLibre | undefined;
+	let journey: Leg[] = [];
+	let segments: Segment[] = [];
+	let total = 0;
+	let elapsed = 0;
+	let rendered = -1;
+	let last = 0;
+	let frame = 0;
+	let marker: Marker | undefined;
+	let markerMode: Mode | null = null;
+	let arrivedAt = -1;
+	let padding: Padding = { top: 0, right: 0, bottom: 0, left: 0 };
+	let firstZoom = 3;
+
+	const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+	const wrap = ([lon, lat]: Point): Point => [((((lon + 180) % 360) + 360) % 360) - 180, lat];
+
+	/** A zoom that shows a leg of this length around the plane or car in the middle. */
+	function zoomFor(km: number): number {
+		const container = map!.getContainer();
+		const width = container.clientWidth - padding.left - padding.right;
+		const height = container.clientHeight - padding.top - padding.bottom;
+		const px = Math.max(Math.min(width, height), 120);
+		const degrees = Math.max(km, 150) / 111;
+		return Math.min(Math.max(Math.log2(((px / 2) * 360) / (512 * degrees)), 1.3), 6);
+	}
+
+	export async function play() {
+		const geo = geography();
+		if (!geo) return;
+		stop();
+		map = geo.map;
+		padding = geo.padding;
+		journey = legs(route, geo.places);
+		if (journey.length === 0) return;
+
+		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		segments = [{ kind: 'dwell', leg: -1, ms: INTRO_MS + DWELL_MS }];
+		let zoom = (firstZoom = zoomFor(journey[0].km));
+		journey.forEach((leg, i) => {
+			const next = zoomFor(leg.km);
+			const ms = reduced ? 0 : leg.mode === 'car' ? 1400 : 1600 + Math.min(leg.km / 4, 2400);
+			segments.push({ kind: 'leg', leg: i, ms, zoom: next, fromZoom: zoom });
+			segments.push({ kind: 'dwell', leg: i, ms: DWELL_MS });
+			zoom = next;
+		});
+		total = segments.reduce((sum, s) => sum + s.ms, 0);
+
+		const { Marker } = await import('maplibre-gl');
+		const element = document.createElement('div');
+		element.className = 'journey-vehicle';
+		marker = new Marker({ element, rotationAlignment: 'map', pitchAlignment: 'map' });
+		markerMode = null;
+
+		map.on('movestart', interrupt);
+		const start = journey[0].path[0];
+		map.flyTo({ center: wrap(start), zoom: firstZoom, padding, duration: reduced ? 0 : INTRO_MS });
+
+		elapsed = 0;
+		rendered = arrivedAt = -1;
+		paused = done = false;
+		open = true;
+		onstart?.();
+		last = performance.now();
+		frame = requestAnimationFrame(tick);
+	}
+
+	/** Dragging the map pauses, so the person can look around. */
+	function interrupt(e: MapLibreEvent) {
+		if ((e as MapLibreEvent & { originalEvent?: Event }).originalEvent && !done) paused = true;
+	}
+
+	function tick(now: number) {
+		if (!paused && !done) elapsed = Math.min(elapsed + (now - last) * speed, total);
+		last = now;
+		const missing = !map!.getSource(SOURCE);
+		if (missing || elapsed !== rendered) render(missing);
+		if (elapsed >= total) done = true;
+		frame = requestAnimationFrame(tick);
+	}
+
+	function render(fresh: boolean) {
+		if (!map) return;
+		if (fresh) addLayers();
+		rendered = elapsed;
+
+		// Find the segment the clock is in
+		let start = 0;
+		let index = segments.length - 1;
+		for (let i = 0; i < segments.length; i++) {
+			if (elapsed < start + segments[i].ms || i === segments.length - 1) {
+				index = i;
+				break;
+			}
+			start += segments[i].ms;
+		}
+		const segment = segments[index];
+		const progress = segment.ms > 0 ? Math.min((elapsed - start) / segment.ms, 1) : 1;
+		const flying = segment.kind === 'leg';
+		const fraction = flying ? ease(progress) : 1;
+		const legIndex = segment.leg;
+
+		// The trail: every leg done, and the one under way up to the plane or car
+		const features: FeatureCollection['features'] = [];
+		const lastLeg = flying ? legIndex : legIndex + 1;
+		for (let i = 0; i < Math.min(lastLeg, journey.length); i++) {
+			features.push(lineOf(journey[i].path, journey[i].mode));
+		}
+		if (flying)
+			features.push(lineOf(pathUpTo(journey[legIndex].path, fraction), journey[legIndex].mode));
+		(map.getSource(SOURCE) as GeoJSONSource).setData({ type: 'FeatureCollection', features });
+
+		// Where the vehicle is, and which one
+		const leg = legIndex >= 0 ? journey[legIndex] : undefined;
+		const position = leg ? along(leg.path, fraction) : journey[0].path[0];
+		const mode = leg?.mode ?? journey[0].mode;
+		if (marker) {
+			if (mode !== markerMode) {
+				marker.getElement().innerHTML = ICONS[mode];
+				marker.getElement().dataset.mode = mode;
+				markerMode = mode;
+			}
+			marker.setLngLat(wrap(position));
+			if (mode === 'plane' && leg) {
+				const ahead = along(leg.path, Math.min(fraction + 0.02, 1));
+				const behind = along(leg.path, Math.max(fraction - 0.02, 0));
+				marker.setRotation(bearing(behind, ahead));
+			} else marker.setRotation(0);
+			if (!marker.getElement().isConnected) marker.addTo(map);
+		}
+
+		// The camera follows, once it has flown to the start
+		if (flying) {
+			const zoom =
+				segment.fromZoom + (segment.zoom - segment.fromZoom) * ease(Math.min(progress / 0.35, 1));
+			map.jumpTo({ center: wrap(position), zoom, padding });
+		}
+
+		// The countries reached so far, coloured as on the map; only on arriving, not every frame
+		const arrived = legIndex + (flying && progress < 1 ? 0 : 1);
+		const stop = flying ? journey[legIndex].to : (leg?.to ?? journey[0].from);
+		if (current?.stop !== stop || current.mode !== (flying ? mode : null))
+			current = { stop, mode: flying ? mode : null, step: legIndex + 2, of: journey.length + 1 };
+		if (arrived !== arrivedAt) {
+			arrivedAt = arrived;
+			const countries = [
+				journey[0].from.country,
+				...journey.slice(0, arrived).map((l) => l.to.country)
+			];
+			reached = Object.fromEntries(countries.map((id) => [id, marks[id] ?? 'visited']));
+		}
+	}
+
+	const lineOf = (path: Point[], mode: Mode) => ({
+		type: 'Feature' as const,
+		properties: { mode },
+		geometry: { type: 'LineString' as const, coordinates: path }
+	});
+
+	function addLayers() {
+		if (!map) return;
+		const css = getComputedStyle(document.documentElement);
+		const accent = css.getPropertyValue('--accent').trim();
+		const halo = css.getPropertyValue('--surface').trim();
+		map.addSource(SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+		const layout = { 'line-cap': 'round', 'line-join': 'round' } as const;
+		map.addLayer({
+			id: 'journey-casing',
+			type: 'line',
+			source: SOURCE,
+			layout,
+			paint: { 'line-color': halo, 'line-width': 6, 'line-opacity': 0.7 }
+		});
+		map.addLayer({
+			id: 'journey-car',
+			type: 'line',
+			source: SOURCE,
+			filter: ['==', ['get', 'mode'], 'car'],
+			layout,
+			paint: { 'line-color': accent, 'line-width': 3 }
+		});
+		map.addLayer({
+			id: 'journey-plane',
+			type: 'line',
+			source: SOURCE,
+			filter: ['==', ['get', 'mode'], 'plane'],
+			layout,
+			paint: { 'line-color': accent, 'line-width': 2.5, 'line-dasharray': [1.5, 2] }
+		});
+	}
+
+	/** Takes the journey off the map and shows the marks again. */
+	export function stop() {
+		// Also runs when the server renders the page, which has no animation frames
+		if (frame) cancelAnimationFrame(frame);
+		frame = 0;
+		marker?.remove();
+		marker = undefined;
+		if (map) {
+			map.off('movestart', interrupt);
+			for (const layer of LAYERS) if (map.getLayer(layer)) map.removeLayer(layer);
+			if (map.getSource(SOURCE)) map.removeSource(SOURCE);
+		}
+		open = false;
+		current = null;
+		reached = null;
+	}
+
+	function toggle() {
+		if (done) {
+			elapsed = 0;
+			arrivedAt = -1;
+			done = false;
+			paused = false;
+			map?.flyTo({
+				center: wrap(journey[0].path[0]),
+				zoom: firstZoom,
+				padding,
+				duration: INTRO_MS
+			});
+		} else paused = !paused;
+	}
+
+	onDestroy(stop);
+</script>
+
+{#if open && current}
+	{@const place = country(current.stop.country)}
+	<div class="player card" role="group" aria-label={t.journeyTitle}>
+		<p class="caption" aria-live="polite">
+			<span class="step">{current.step}/{current.of}</span>
+			<strong>{place?.name[locale] ?? current.stop.country}</strong>
+			<span class="muted"
+				>{current.mode ? t.journeyBy[current.mode] + ' · ' : ''}{formatStay(
+					{ from: current.stop.day, to: current.stop.day },
+					locale
+				)}</span
+			>
+		</p>
+		<div class="controls">
+			<button
+				class="secondary"
+				onclick={toggle}
+				aria-label={done ? t.journeyAgain : paused ? t.journeyResume : t.journeyPause}
+				>{done ? '↺' : paused ? '▶' : '❚❚'}</button
+			>
+			<button
+				class="secondary"
+				onclick={() => (speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
+				aria-label={t.journeySpeed}>{speed}×</button
+			>
+			<button class="secondary" onclick={stop} aria-label={t.close}>×</button>
+		</div>
+	</div>
+{/if}
+
+<style>
+	.player {
+		position: absolute;
+		z-index: 2;
+		left: calc(50% + 10rem);
+		bottom: 2.5rem;
+		transform: translateX(-50%);
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		max-width: calc(100% - 23rem);
+		padding: 0.5rem 0.6rem 0.5rem 0.9rem;
+		box-shadow: 0 4px 18px rgb(0 0 0 / 0.18);
+	}
+	.caption {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 0.5rem;
+		margin: 0;
+		min-width: 0;
+	}
+	.step {
+		color: var(--muted);
+		font-size: 0.8rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.caption .muted {
+		font-size: 0.85rem;
+	}
+	.controls {
+		display: flex;
+		gap: 0.3rem;
+		flex-shrink: 0;
+	}
+	.controls button {
+		min-width: 2.2rem;
+		padding: 0.25rem 0.5rem;
+		font-variant-numeric: tabular-nums;
+	}
+	/* On a phone the panel folds to the bottom, so the player sits at the top, left of the map buttons */
+	@media (max-width: 640px) {
+		.player {
+			left: 0.75rem;
+			right: 3.5rem;
+			bottom: auto;
+			top: 0.75rem;
+			transform: none;
+			max-width: none;
+			justify-content: space-between;
+		}
+	}
+	:global(.journey-vehicle) {
+		display: grid;
+		place-items: center;
+		color: var(--accent);
+		pointer-events: none;
+	}
+	:global(.journey-vehicle svg) {
+		fill: currentColor;
+		stroke: var(--surface);
+		stroke-width: 1.2;
+		paint-order: stroke;
+		filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
+	}
+</style>

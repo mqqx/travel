@@ -1,4 +1,4 @@
-import type { Locale } from './i18n';
+import { messages, type Locale } from './i18n';
 
 /** A time someone was in a country, by calendar day, both days included. */
 export interface Stay {
@@ -10,6 +10,26 @@ export interface Stay {
 }
 
 export type NewStay = Omit<Stay, 'id'>;
+
+/** When someone lived in a country they marked lived; no `until` while they still live there. */
+export interface Residence {
+	/** YYYY-MM-DD */
+	from: string;
+	until: string | null;
+}
+
+/** A map's residences by country; lived countries without dates are left out. */
+export type Residences = Record<string, Residence>;
+
+export const isResidence = (value: unknown): value is Residence => {
+	const r = value as Partial<Residence> | null;
+	return (
+		typeof r === 'object' &&
+		r !== null &&
+		isDay(r.from) &&
+		(r.until === null || (isDay(r.until) && r.until >= r.from))
+	);
+};
 
 /** A real calendar day as YYYY-MM-DD; refuses 2024-02-30 and the like. */
 export function isDay(value: unknown): value is string {
@@ -37,3 +57,17 @@ export const daysBetween = (from: string, to: string): number =>
 
 /** Most recent first, the way a country card lists them. */
 export const byLatest = (a: Stay, b: Stay) => b.from.localeCompare(a.from) || b.id - a.id;
+
+/** "Sep 1, 2015 – Jun 30, 2019", or "since Sep 1, 2015" while someone still lives there. */
+export const formatResidence = (residence: Residence, locale: Locale): string =>
+	residence.until
+		? formatStay({ from: residence.from, to: residence.until }, locale)
+		: messages[locale].livedSince(formatStay({ from: residence.from, to: residence.from }, locale));
+
+/** Lived countries in the order someone lived there; those without dates last, as they came. */
+export const inResidenceOrder = (ids: string[], residences: Residences): string[] =>
+	ids.toSorted(
+		(a, b) =>
+			(residences[a]?.from ?? '9999').localeCompare(residences[b]?.from ?? '9999') ||
+			a.localeCompare(b)
+	);

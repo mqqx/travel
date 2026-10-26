@@ -65,6 +65,22 @@ A country can have stays: the days someone was there (`stay`, both days included
 the country card or by the import. Adding one marks the country visited unless it is already
 visited or lived; one still ahead marks nothing. Deleting a stay keeps the mark.
 
+A country marked lived can say when: from a day, until a day or still (`visit.lived_from` and
+`lived_until`, `PUT /api/visits/<code>/lived`). They go when the country stops being lived. The
+panel lists lived countries in that order, with their dates.
+
+## The journey
+
+_Play the journey_ flies through the stays and homes in order (`stops` in `src/lib/journey.ts`):
+a stay inside a home's dates is a trip from there, so the journey goes back home after it,
+unless the next trip starts the day after. Nothing still ahead is played. Each hop is a car
+when the two countries share a border and lie at most 1,500 km apart, a plane otherwise,
+along the great circle (`legs`). Neighbours are the countries whose shapes share corners
+(`neighbours` in `src/lib/geo.ts`), worked out in the browser on the first play; a hop
+starts and ends in the middle of each country's largest polygon. While it plays, only the
+countries reached so far are coloured. Dragging the map pauses it; with reduced motion the
+vehicle jumps from stop to stop.
+
 `/import` (`?map=<id>` for a managed map) fills a map from photos or a Google Maps Timeline
 export, all **in the browser**: the files are never uploaded, only the stays picked on the
 review list go to `POST /api/stays`. There is no Google sign-in on purpose: since 2024 the
