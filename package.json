@@ -35,6 +35,7 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"dependencies": {
+		"exifr": "7.1.3",
 		"jose": "^6.2.12",
 		"maplibre-gl": "^6.14.0"
 	}

@@ -52,6 +52,19 @@ const MIGRATIONS = [
 		PRIMARY KEY (person, manager)
 	);
 	CREATE INDEX manager_by ON manager(manager);
+	`,
+	// When someone was in a country, by calendar day (YYYY-MM-DD, both days included); a
+	// country can have any number of stays, entered by hand or imported from photos
+	`
+	CREATE TABLE stay (
+		id INTEGER PRIMARY KEY,
+		map_id INTEGER NOT NULL REFERENCES map(id) ON DELETE CASCADE,
+		country TEXT NOT NULL,
+		from_day TEXT NOT NULL,
+		to_day TEXT NOT NULL CHECK (to_day >= from_day),
+		created_at TEXT NOT NULL DEFAULT (datetime('now')),
+		UNIQUE (map_id, country, from_day, to_day)
+	);
 	`
 ];
 

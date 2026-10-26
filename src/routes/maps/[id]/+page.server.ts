@@ -1,6 +1,7 @@
 import { db } from '#lib/server/app.ts';
 import { mapOf, visits } from '#lib/server/maps.ts';
 import { editableMap, viewableMap } from '#lib/server/people.ts';
+import { staysOf } from '#lib/server/stays.ts';
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
@@ -17,7 +18,13 @@ export const load: PageServerLoad = ({ locals, params, url }) => {
 	const managed = editableMap(db(), locals.user, id);
 	const comparing = url.searchParams.has('compare');
 	if (managed && !comparing) {
-		return { editable: true as const, mapId: id, person: managed.name, visits: visits(db(), id) };
+		return {
+			editable: true as const,
+			mapId: id,
+			person: managed.name,
+			visits: visits(db(), id),
+			stays: staysOf(db(), id)
+		};
 	}
 	const theirs = viewableMap(db(), locals.user, id);
 	if (!theirs) error(404, notFound(locals.locale));
@@ -28,6 +35,7 @@ export const load: PageServerLoad = ({ locals, params, url }) => {
 		mapId: id,
 		person: theirs.name,
 		theirs: visits(db(), id),
+		theirStays: staysOf(db(), id),
 		mine: visits(db(), mine.id)
 	};
 };

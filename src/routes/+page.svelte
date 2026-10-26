@@ -8,7 +8,14 @@
 	const t = $derived(messages[data.locale]);
 </script>
 
-<MapEditor mapId={data.map.id} initial={data.visits} locale={data.locale} mapStyle={data.mapStyle}>
+<MapEditor
+	mapId={data.map.id}
+	importHref="/import"
+	initial={data.visits}
+	initialStays={data.stays}
+	locale={data.locale}
+	mapStyle={data.mapStyle}
+>
 	{#if data.people.length > 0}
 		<section class="people">
 			<h3>{t.people}</h3>

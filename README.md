@@ -59,11 +59,32 @@ map; its managers open it for editing, and `?compare` shows them the comparison 
 the map to their login means dropping its `manager` rows and setting their email as the key in
 `person` and as the `map` owner.
 
+## Dates and the import
+
+A country can have stays: the days someone was there (`stay`, both days included), added on
+the country card or by the import. Adding one marks the country visited unless it is already
+visited or lived; one still ahead marks nothing. Deleting a stay keeps the mark.
+
+`/import` (`?map=<id>` for a managed map) fills a map from photos or a Google Maps Timeline
+export, all **in the browser**: the files are never uploaded, only the stays picked on the
+review list go to `POST /api/stays`. There is no Google sign-in on purpose: since 2024 the
+Timeline lives on the phone with no API, and the Photos API neither lists a library nor keeps
+the GPS position. The pieces, in `src/lib/import/`:
+
+- `photos.ts` reads the GPS position and time taken from each photo's EXIF (only the start of
+  each file), `timeline.ts` the Timeline formats Google has used (Android's and iOS's on-device
+  export, Takeout's `Records.json` and Semantic Location History); both yield `GeoPoint`s
+- `locate.ts` finds a point's country in the same shapes the map draws, taking the nearest
+  country within ~20 km of a coast, since a beach often lies just outside a 1:50m shape
+- `propose.ts` turns each country's days into stays, bridging gaps (3 empty days for photos,
+  1 for a timeline), flags stays already on the map and spots home (most days, at least two
+  months and a third of all), whose stays start unticked
+
 ## Data
 
 `data/travel.db`. A `map` belongs to the email Cloudflare Access signed in (one per person for
 now, created on the first visit); `visit` holds a status per map and country; `person` holds
-the name others see. Migrations are
+the name others see; `manager` who keeps a person without a login; `stay` the dates. Migrations are
 the `MIGRATIONS` list in `src/lib/server/db.ts`, tracked by `PRAGMA user_version`.
 
 ## Access

@@ -2,6 +2,7 @@
 	import CountryGroups from '#lib/components/CountryGroups.svelte';
 	import Legend from '#lib/components/Legend.svelte';
 	import Panel from '#lib/components/Panel.svelte';
+	import StayList from '#lib/components/StayList.svelte';
 	import WorldMap from '#lib/components/WorldMap.svelte';
 	import {
 		compare,
@@ -14,11 +15,13 @@
 		type Visits
 	} from '#lib/countries.ts';
 	import { messages, type Locale } from '#lib/i18n.ts';
+	import type { Stay } from '#lib/stays.ts';
 	import type { MapStyle } from '#lib/styles.ts';
 
 	interface Props {
 		person: string;
 		theirs: Visits;
+		theirStays: Stay[];
 		mine: Visits;
 		locale: Locale;
 		mapStyle: MapStyle;
@@ -29,7 +32,16 @@
 	}
 
 	/** Someone else's map, read-only, next to the viewer's own for the comparison. */
-	let { person, theirs, mine, locale, mapStyle, comparing = false, editHref }: Props = $props();
+	let {
+		person,
+		theirs,
+		theirStays,
+		mine,
+		locale,
+		mapStyle,
+		comparing = false,
+		editHref
+	}: Props = $props();
 
 	// svelte-ignore state_referenced_locally
 	let view = $state<'map' | 'compare'>(comparing ? 'compare' : 'map');
@@ -118,6 +130,7 @@
 				<dt>{t.you}</dt>
 				<dd>{mine[chosen.id] ? t.status[mine[chosen.id]] : t.notMarked}</dd>
 			</dl>
+			<StayList stays={theirStays.filter((s) => s.country === chosen.id)} {locale} />
 		</section>
 	{:else}
 		<p class="muted hint">{t.theirHint}</p>

@@ -2,6 +2,7 @@
 	import CountryGroups from '#lib/components/CountryGroups.svelte';
 	import Legend from '#lib/components/Legend.svelte';
 	import Panel from '#lib/components/Panel.svelte';
+	import StayList from '#lib/components/StayList.svelte';
 	import WorldMap from '#lib/components/WorldMap.svelte';
 	import {
 		country,
@@ -13,6 +14,7 @@
 		type Visits
 	} from '#lib/countries.ts';
 	import { messages, type Locale } from '#lib/i18n.ts';
+	import type { Stay } from '#lib/stays.ts';
 	import type { MapStyle } from '#lib/styles.ts';
 	import type { Snippet } from 'svelte';
 
@@ -21,18 +23,24 @@
 		mapId: number;
 		/** The marks when the page loaded; changed here from then on */
 		initial: Visits;
+		initialStays: Stay[];
 		locale: Locale;
 		mapStyle: MapStyle;
+		/** The import page for this map */
+		importHref: string;
 		/** Above the summary, always visible */
 		intro?: Snippet;
 		/** Below the country lists */
 		children?: Snippet;
 	}
 
-	let { mapId, initial, locale, mapStyle, intro, children }: Props = $props();
+	let { mapId, importHref, initial, initialStays, locale, mapStyle, intro, children }: Props =
+		$props();
 
 	// svelte-ignore state_referenced_locally
 	let visits = $state<Visits>({ ...initial });
+	// svelte-ignore state_referenced_locally
+	let stays = $state<Stay[]>([...initialStays]);
 	let selected = $state<string | null>(null);
 	let collapsed = $state(false);
 	let problem = $state<string | null>(null);
@@ -55,6 +63,31 @@
 		if (!match) return;
 		show(match.id);
 		search = '';
+	}
+
+	/** Saves a stay; the answer brings the marks too, since a stay marks its country visited. */
+	async function addStay(id: string, from: string, to: string): Promise<boolean> {
+		problem = null;
+		try {
+			const response = await fetch('/api/stays', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ map: mapId, stays: [{ country: id, from, to }] })
+			});
+			if (!response.ok) throw new Error(`HTTP ${response.status}`);
+			({ stays, visits } = (await response.json()) as { stays: Stay[]; visits: Visits });
+			return true;
+		} catch {
+			problem = t.saveFailed;
+			return false;
+		}
+	}
+
+	async function deleteStay(id: number) {
+		problem = null;
+		const response = await fetch(`/api/stays/${id}`, { method: 'DELETE' }).catch(() => null);
+		if (response?.ok) stays = stays.filter((s) => s.id !== id);
+		else problem = t.saveFailed;
 	}
 
 	/** Shows the change at once and takes it back if the server refuses it. */
@@ -152,6 +185,12 @@
 					</button>
 				{/each}
 			</div>
+			<StayList
+				stays={stays.filter((s) => s.country === chosen.id)}
+				{locale}
+				onadd={(from, to) => addStay(chosen.id, from, to)}
+				ondelete={deleteStay}
+			/>
 		</section>
 	{:else}
 		<p class="muted hint">{t.hint}</p>
@@ -172,6 +211,10 @@
 		{selected}
 		onshow={show}
 	/>
+
+	<p class="import">
+		<a href={importHref}>{t.importLink}</a>
+	</p>
 
 	{@render children?.()}
 </Panel>
@@ -233,6 +276,10 @@
 	}
 	.status.wish[aria-pressed='true'] {
 		background: var(--wish);
+	}
+	.import {
+		margin: 0.9rem 0 0;
+		font-size: 0.9rem;
 	}
 	.error {
 		margin: 0.75rem 0 0;

@@ -1,9 +1,15 @@
 import { db } from '#lib/server/app.ts';
 import { mapOf, visits } from '#lib/server/maps.ts';
 import { people } from '#lib/server/people.ts';
+import { staysOf } from '#lib/server/stays.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ locals }) => {
 	const map = mapOf(db(), locals.user);
-	return { map, visits: visits(db(), map.id), people: people(db(), locals.user) };
+	return {
+		map,
+		visits: visits(db(), map.id),
+		stays: staysOf(db(), map.id),
+		people: people(db(), locals.user)
+	};
 };

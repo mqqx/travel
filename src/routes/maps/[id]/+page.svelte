@@ -14,7 +14,9 @@
 	{#if data.editable}
 		<MapEditor
 			mapId={data.mapId}
+			importHref="/import?map={data.mapId}"
 			initial={data.visits}
+			initialStays={data.stays}
 			locale={data.locale}
 			mapStyle={data.mapStyle}
 		>
@@ -31,6 +33,7 @@
 		<TheirMap
 			person={data.person}
 			theirs={data.theirs}
+			theirStays={data.theirStays}
 			mine={data.mine}
 			locale={data.locale}
 			mapStyle={data.mapStyle}
