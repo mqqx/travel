@@ -80,7 +80,8 @@ and a hop taken again bows out further. Neighbours are the countries whose shape
 corners (`neighbours` in `src/lib/geo.ts`), worked out in the browser on the first play. A
 hop lands where the stay was if an import knew, else where in the country the person was
 most, else in the middle of the country's largest polygon. While it plays, only the
-countries reached so far are coloured. Dragging the map pauses it; with reduced motion the
+countries reached so far are coloured. The play bar under the caption skips anywhere, with
+a notch per stop (up to 80) and the arrow keys going from stop to stop. Dragging the map pauses it; with reduced motion the
 vehicle jumps from stop to stop. Calm music plays along (`src/lib/ambient.ts`): made in the browser
 with Web Audio, a slow pad through four chords and now and then a chime, so there is no file to
 load or license. It starts on the click that plays the journey, since browsers allow sound only

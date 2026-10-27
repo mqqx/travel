@@ -49,7 +49,7 @@
 	};
 
 	type Segment =
-		| { kind: 'dwell'; leg: number; ms: number }
+		| { kind: 'dwell'; leg: number; ms: number; zoom: number }
 		| { kind: 'leg'; leg: number; ms: number; zoom: number; fromZoom: number };
 
 	let open = $state(false);
@@ -62,11 +62,18 @@
 	const MUSIC_KEY = 'travel.journeyMusic';
 	/** What the caption shows: the stop being reached and how far along the route it is */
 	let current = $state<{ stop: Stop; mode: Mode | null; step: number; of: number } | null>(null);
+	/** The play bar: where the clock is, how long it all takes, and when each stop is reached */
+	let shown = $state(0);
+	let total = $state(0);
+	let arrivals = $state<number[]>([]);
+	/** Held while the bar is dragged, so the clock doesn't run away under the finger */
+	let scrubbing = false;
+	/** The camera is still flying to the start, which the first frames must not cut short */
+	let flyingIn = false;
 
 	let map: MapLibre | undefined;
 	let journey: Leg[] = [];
 	let segments: Segment[] = [];
-	let total = 0;
 	let elapsed = 0;
 	let rendered = -1;
 	let last = 0;
@@ -103,16 +110,23 @@
 		if (music) ambient.start();
 
 		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		segments = [{ kind: 'dwell', leg: -1, ms: INTRO_MS + DWELL_MS }];
 		let zoom = (firstZoom = zoomFor(journey[0].km));
+		segments = [{ kind: 'dwell', leg: -1, ms: INTRO_MS + DWELL_MS, zoom }];
 		journey.forEach((leg, i) => {
 			const next = zoomFor(leg.km);
 			const ms = reduced ? 0 : leg.mode === 'car' ? 1400 : 1600 + Math.min(leg.km / 4, 2400);
 			segments.push({ kind: 'leg', leg: i, ms, zoom: next, fromZoom: zoom });
-			segments.push({ kind: 'dwell', leg: i, ms: DWELL_MS });
+			segments.push({ kind: 'dwell', leg: i, ms: DWELL_MS, zoom: next });
 			zoom = next;
 		});
-		total = segments.reduce((sum, s) => sum + s.ms, 0);
+		let clock = 0;
+		const stopsAt: number[] = [];
+		for (const segment of segments) {
+			if (segment.kind === 'dwell') stopsAt.push(clock);
+			clock += segment.ms;
+		}
+		arrivals = stopsAt;
+		total = clock;
 
 		const { Marker } = await import('maplibre-gl');
 		const element = document.createElement('div');
@@ -127,6 +141,7 @@
 		elapsed = 0;
 		rendered = arrivedAt = -1;
 		paused = done = false;
+		flyingIn = !reduced;
 		open = true;
 		onstart?.();
 		last = performance.now();
@@ -142,7 +157,7 @@
 	}
 
 	function tick(now: number) {
-		if (!paused && !done) elapsed = Math.min(elapsed + (now - last) * speed, total);
+		if (!paused && !done && !scrubbing) elapsed = Math.min(elapsed + (now - last) * speed, total);
 		last = now;
 		const missing = !map!.getSource(SOURCE);
 		if (missing || elapsed !== rendered) render(missing);
@@ -156,7 +171,8 @@
 	function render(fresh: boolean) {
 		if (!map) return;
 		if (fresh) addLayers();
-		rendered = elapsed;
+		rendered = shown = elapsed;
+		if (elapsed >= INTRO_MS) flyingIn = false;
 
 		// Find the segment the clock is in
 		let start = 0;
@@ -208,7 +224,7 @@
 			const zoom =
 				segment.fromZoom + (segment.zoom - segment.fromZoom) * ease(Math.min(progress / 0.35, 1));
 			map.jumpTo({ center: wrap(position), zoom, padding });
-		}
+		} else if (!flyingIn) map.jumpTo({ center: wrap(position), zoom: segment.zoom, padding });
 
 		// The countries reached so far, coloured as on the map; only on arriving, not every frame
 		const arrived = legIndex + (flying && progress < 1 ? 0 : 1);
@@ -301,6 +317,36 @@
 		}
 	}
 
+	/** Jumps to a moment on the bar; a finished journey stays paused there. */
+	function seek(ms: number) {
+		elapsed = Math.min(Math.max(ms, 0), total);
+		flyingIn = false;
+		if (done && elapsed < total) {
+			done = false;
+			paused = true;
+		}
+	}
+
+	/** The arrow keys go from stop to stop rather than a millisecond at a time. */
+	function step(e: KeyboardEvent) {
+		const next = arrivals.find((at) => at > elapsed + 1);
+		// Just after arriving, back means the stop before, not this one again
+		const previous = arrivals.findLast((at) => at < elapsed - 1500) ?? 0;
+		const target =
+			e.key === 'ArrowRight' || e.key === 'ArrowUp'
+				? (next ?? total)
+				: e.key === 'ArrowLeft' || e.key === 'ArrowDown'
+					? previous
+					: e.key === 'Home'
+						? 0
+						: e.key === 'End'
+							? total
+							: undefined;
+		if (target === undefined) return;
+		e.preventDefault();
+		seek(target);
+	}
+
 	function readMusic(): boolean {
 		try {
 			return localStorage.getItem(MUSIC_KEY) !== 'off';
@@ -323,6 +369,11 @@
 	onDestroy(stop);
 </script>
 
+<svelte:window
+	onpointerup={() => (scrubbing = false)}
+	onpointercancel={() => (scrubbing = false)}
+/>
+
 {#if open && current}
 	{@const place = country(current.stop.country)}
 	<div class="player card" role="group" aria-label={t.journeyTitle}>
@@ -336,6 +387,29 @@
 				)}</span
 			>
 		</p>
+		<div class="bar">
+			{#if arrivals.length <= 80}
+				{#each arrivals as at (at)}
+					<!-- The thumb (about 16px) never leaves the track, so its middle runs 8px in from each end -->
+					<span class="tick" style:left="calc(8px + (100% - 16px) * {at / total})"></span>
+				{/each}
+			{/if}
+			<input
+				type="range"
+				min="0"
+				max={total}
+				step="any"
+				value={shown}
+				aria-label={t.journeyProgress}
+				aria-valuetext="{place?.name[locale] ?? current.stop.country}, {formatStay(
+					{ from: current.stop.day, to: current.stop.day },
+					locale
+				)}"
+				oninput={(e) => seek(Number(e.currentTarget.value))}
+				onpointerdown={() => (scrubbing = true)}
+				onkeydown={step}
+			/>
+		</div>
 		<div class="controls">
 			<button
 				class="secondary"
@@ -373,14 +447,41 @@
 		left: calc(50% + 10rem);
 		bottom: 2.5rem;
 		transform: translateX(-50%);
-		display: flex;
+		display: grid;
+		grid-template-columns: 1fr auto;
+		grid-template-areas: 'caption controls' 'bar bar';
 		align-items: center;
-		gap: 0.75rem;
-		max-width: calc(100% - 23rem);
-		padding: 0.5rem 0.6rem 0.5rem 0.9rem;
+		gap: 0.3rem 0.75rem;
+		width: min(32rem, calc(100% - 23rem));
+		padding: 0.5rem 0.6rem 0.4rem 0.9rem;
 		box-shadow: 0 4px 18px rgb(0 0 0 / 0.18);
 	}
+	.bar {
+		grid-area: bar;
+		position: relative;
+		display: flex;
+		align-items: center;
+	}
+	.bar input {
+		width: 100%;
+		margin: 0;
+		accent-color: var(--accent);
+		cursor: pointer;
+	}
+	/* A stop on the way: a notch under the bar's track */
+	.tick {
+		position: absolute;
+		top: 50%;
+		width: 2px;
+		height: 0.7rem;
+		margin-left: -1px;
+		transform: translateY(-50%);
+		border-radius: 1px;
+		background: var(--line);
+		pointer-events: none;
+	}
 	.caption {
+		grid-area: caption;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
@@ -397,6 +498,7 @@
 		font-size: 0.85rem;
 	}
 	.controls {
+		grid-area: controls;
 		display: flex;
 		gap: 0.3rem;
 		flex-shrink: 0;
@@ -419,8 +521,7 @@
 			bottom: auto;
 			top: 0.75rem;
 			transform: none;
-			max-width: none;
-			justify-content: space-between;
+			width: auto;
 		}
 	}
 	:global(.journey-vehicle) {
