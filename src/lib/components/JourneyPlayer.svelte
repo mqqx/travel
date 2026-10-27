@@ -397,15 +397,14 @@
 
 {#if open && current}
 	{@const place = country(current.stop.country)}
+	{@const day = current.stop.day}
+	{@const when = day ? formatStay({ from: day, to: day }, locale) : ''}
 	<div class="player card" role="group" aria-label={t.journeyTitle}>
 		<p class="caption" aria-live="polite">
 			<span class="step">{current.step}/{current.of}</span>
 			<strong>{place?.name[locale] ?? current.stop.country}</strong>
 			<span class="muted"
-				>{current.mode ? t.journeyBy[current.mode] + ' · ' : ''}{formatStay(
-					{ from: current.stop.day, to: current.stop.day },
-					locale
-				)}</span
+				>{[current.mode && t.journeyBy[current.mode], when].filter(Boolean).join(' · ')}</span
 			>
 		</p>
 		<div class="bar">
@@ -422,10 +421,9 @@
 				step="any"
 				value={shown}
 				aria-label={t.journeyProgress}
-				aria-valuetext="{place?.name[locale] ?? current.stop.country}, {formatStay(
-					{ from: current.stop.day, to: current.stop.day },
-					locale
-				)}"
+				aria-valuetext={[place?.name[locale] ?? current.stop.country, when]
+					.filter(Boolean)
+					.join(', ')}
 				oninput={(e) => seek(Number(e.currentTarget.value))}
 				onpointerdown={() => (scrubbing = true)}
 				onkeydown={step}

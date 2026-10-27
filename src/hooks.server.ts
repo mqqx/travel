@@ -28,6 +28,18 @@ export const handle: Handle = async ({ event, resolve }) => {
 	);
 	event.locals.locale = locale;
 	const de = locale === 'de';
+	const theme = event.cookies.get('theme');
+	event.locals.theme = theme === 'light' || theme === 'dark' ? theme : 'system';
+
+	// A shared journey is for anyone holding its link; this route alone is open, and it reads
+	// nothing about who signed in. Cloudflare Access lets /share through (see README).
+	if (event.route.id === PUBLIC_ROUTE) {
+		// Never cached: once its owner stops sharing, the link must stop working
+		const response = await resolve(event, { transformPageChunk: page(event.locals) });
+		response.headers.set('cache-control', 'private, no-store');
+		response.headers.set('x-robots-tag', 'noindex');
+		return response;
+	}
 
 	if (verify) {
 		const token =
@@ -45,11 +57,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 		error(403, de ? 'Anmeldung ist nicht eingerichtet' : 'Sign-in is not set up');
 	}
 
-	const theme = event.cookies.get('theme');
-	event.locals.theme = theme === 'light' || theme === 'dark' ? theme : 'system';
-
-	return resolve(event, {
-		transformPageChunk: ({ html }) =>
-			html.replace('%travel.theme%', event.locals.theme).replace('%travel.lang%', locale)
-	});
+	return resolve(event, { transformPageChunk: page(event.locals) });
 };
+
+const PUBLIC_ROUTE = '/share/[token]';
+
+/** Stamps the remembered look and the language onto <html>, so the first paint is right. */
+const page =
+	({ theme, locale }: App.Locals) =>
+	({ html }: { html: string }) =>
+		html.replace('%travel.theme%', theme).replace('%travel.lang%', locale);

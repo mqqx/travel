@@ -92,6 +92,16 @@ then, pauses with it, and the speaker button turns it off for good on that devic
 plays, the screen stays on (`KeepAwake`, Screen Wake Lock API); paused, finished or closed, it
 may sleep again.
 
+**Sharing the journey.** Under the play button, _Share the journey_ makes a link anyone can
+open without signing in (`/share/<token>`, `src/lib/server/shares.ts`): one with the dates
+and one without per map, each working for 1, 7 or 30 days or until stopped
+(`share.expires_at`, UTC). The token (24 random bytes) is the only secret; _Stop sharing_
+deletes it, and sharing again makes a new link. The page shows only the journey: its stops
+(with places, to about 10 km) and the countries on it, lived or visited, never wishes, other
+marks or trips still ahead; shared without dates, the server leaves every day out of what it
+sends. It is answered `no-store` and `noindex`. There is no view-once link on purpose:
+messengers open a link to build its preview, which would use the one view up.
+
 `/import` (`?map=<id>` for a managed map) fills a map from photos or a Google Maps Timeline
 export, all **in the browser**: the files are never uploaded, only the stays picked on the
 review list go to `POST /api/stays`. There is no Google sign-in on purpose: since 2024 the
@@ -126,8 +136,15 @@ in front of `travel.hmmr.dev`, one-time PIN by email, a policy listing the addre
 in. Adding someone to the policy gives them their own map, and lets them see everyone else's
 once they picked a name. The app verifies Access's JWT on
 every request (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`) and refuses everything when they
-aren't set. `/healthz` is the only open path; the static files (the app's code, the country shapes)
-hold nothing personal.
+aren't set. `/healthz` and the shared journey (route `/share/[token]`, checked in
+`hooks.server.ts`) are the only open paths; the static files (the app's code, the country
+shapes) hold nothing personal. The signed-in pages live in the `(app)` route group, whose
+layout reads who signed in; the shared journey sits outside it and never does.
+
+For a shared link to open without signing in, a second Access application with a **Bypass**
+policy (include: Everyone) covers `travel.hmmr.dev/share`, `travel.hmmr.dev/_app` and
+`travel.hmmr.dev/countries.geojson`; a more specific path wins over the main application. A
+bypass on any other path opens nothing more: the app still asks for the JWT there.
 
 ## Development
 

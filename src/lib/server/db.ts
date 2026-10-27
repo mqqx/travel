@@ -79,6 +79,19 @@ const MIGRATIONS = [
 	ALTER TABLE stay ADD COLUMN lon REAL;
 	ALTER TABLE visit ADD COLUMN lat REAL;
 	ALTER TABLE visit ADD COLUMN lon REAL;
+	`,
+	// Links that show a map's journey to anyone holding them, without signing in: at most one
+	// with the dates and one without per map, until it expires (UTC, 'YYYY-MM-DD HH:MM:SS';
+	// null: never) or its owner stops sharing
+	`
+	CREATE TABLE share (
+		token TEXT PRIMARY KEY,
+		map_id INTEGER NOT NULL REFERENCES map(id) ON DELETE CASCADE,
+		dates INTEGER NOT NULL CHECK (dates IN (0, 1)),
+		expires_at TEXT,
+		created_at TEXT NOT NULL DEFAULT (datetime('now')),
+		UNIQUE (map_id, dates)
+	);
 	`
 ];
 

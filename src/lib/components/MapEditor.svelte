@@ -1,6 +1,7 @@
 <script lang="ts">
 	import CountryGroups from '#lib/components/CountryGroups.svelte';
 	import JourneyPlayer from '#lib/components/JourneyPlayer.svelte';
+	import JourneyShare from '#lib/components/JourneyShare.svelte';
 	import Legend from '#lib/components/Legend.svelte';
 	import LivedDates from '#lib/components/LivedDates.svelte';
 	import Panel from '#lib/components/Panel.svelte';
@@ -16,7 +17,7 @@
 		type Visits
 	} from '#lib/countries.ts';
 	import { messages, type Locale } from '#lib/i18n.ts';
-	import { stops } from '#lib/journey.ts';
+	import { stops, type ShareLinks } from '#lib/journey.ts';
 	import {
 		formatResidence,
 		inResidenceOrder,
@@ -37,6 +38,8 @@
 		initialResidences: Residences;
 		/** Where in each country the person was most, from an import */
 		initialPlaces: Places;
+		/** The links sharing the journey */
+		initialShares: ShareLinks;
 		locale: Locale;
 		mapStyle: MapStyle;
 		/** The import page for this map */
@@ -54,6 +57,7 @@
 		initialStays,
 		initialResidences,
 		initialPlaces,
+		initialShares,
 		locale,
 		mapStyle,
 		intro,
@@ -302,6 +306,7 @@
 
 	{#if route.length > 1}
 		<button class="secondary play" onclick={() => player.play()}>{t.journeyPlay}</button>
+		<JourneyShare {mapId} initial={initialShares} {locale} />
 	{/if}
 
 	<p class="import">

@@ -1,6 +1,7 @@
 import { db } from '#lib/server/app.ts';
 import { mapOf, residences, visits } from '#lib/server/maps.ts';
 import { editableMap, viewableMap } from '#lib/server/people.ts';
+import { shareLinks } from '#lib/server/shares.ts';
 import { placesOf, staysOf } from '#lib/server/stays.ts';
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
@@ -25,7 +26,8 @@ export const load: PageServerLoad = ({ locals, params, url }) => {
 			visits: visits(db(), id),
 			stays: staysOf(db(), id),
 			residences: residences(db(), id),
-			places: placesOf(db(), id)
+			places: placesOf(db(), id),
+			shares: shareLinks(db(), id)
 		};
 	}
 	const theirs = viewableMap(db(), locals.user, id);

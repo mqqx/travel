@@ -28,12 +28,23 @@
 		locale: Locale;
 		/** The look the person picked; switching it here saves it for them */
 		mapStyle: MapStyle;
+		/** False where nobody signed in: switching the look then only lasts until the page closes */
+		saveStyle?: boolean;
 		onselect: (id: string | null) => void;
 		/** The person starts moving the map (not the camera flying to a country) */
 		onmove?: () => void;
 	}
 
-	let { marks, keys, selected, locale, mapStyle, onselect, onmove }: Props = $props();
+	let {
+		marks,
+		keys,
+		selected,
+		locale,
+		mapStyle,
+		saveStyle = true,
+		onselect,
+		onmove
+	}: Props = $props();
 
 	const t = $derived(messages[locale]);
 
@@ -197,6 +208,7 @@
 	function pickStyle(next: MapStyle) {
 		style = next;
 		applyStyle();
+		if (!saveStyle) return;
 		// Only a preference: if saving fails, the next visit simply shows the old look
 		void fetch('/api/style', {
 			method: 'PUT',

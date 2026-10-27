@@ -5,7 +5,7 @@ import type { Locale } from '#lib/i18n.ts';
 declare global {
 	namespace App {
 		interface Locals {
-			/** Email of the signed-in person, from Cloudflare Access */
+			/** Email of the signed-in person, from Cloudflare Access; unset on the open /share pages */
 			user: string;
 			/** Light/dark choice remembered in a cookie; 'system' follows the device */
 			theme: 'system' | 'light' | 'dark';

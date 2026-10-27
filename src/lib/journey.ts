@@ -4,13 +4,30 @@ import type { Place, Places as KnownPlaces, Residences, Stay } from './stays';
 /** Arriving in a country on a day. */
 export interface Stop {
 	country: string;
-	/** YYYY-MM-DD */
-	day: string;
+	/** YYYY-MM-DD; left out of a journey shared without dates */
+	day?: string;
 	/** Roughly where, when known; else the middle of the country */
 	place?: Place;
 }
 
 export type Mode = 'car' | 'plane';
+
+/** A link that shows a map's journey to anyone holding it. */
+export interface ShareLink {
+	token: string;
+	/** When it stops working (UTC, 'YYYY-MM-DD HH:MM:SS'); null: once its owner stops sharing */
+	expires: string | null;
+}
+
+/** A map's links, with and without the dates; null where it has none that still works. */
+export interface ShareLinks {
+	withDates: ShareLink | null;
+	withoutDates: ShareLink | null;
+}
+
+/** How long a new link works, in days; null until its owner stops sharing. */
+export const SHARE_DAYS = [1, 7, 30, null] as const;
+export type ShareDays = (typeof SHARE_DAYS)[number];
 
 export interface Leg {
 	from: Stop;
