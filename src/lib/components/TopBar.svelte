@@ -81,6 +81,12 @@
 		align-items: center;
 		gap: 0.75rem;
 	}
+	/* On a phone the journey gets the whole height while it plays */
+	@media (max-width: 640px) {
+		:global(html.journey-open) header {
+			display: none;
+		}
+	}
 	.theme {
 		background: transparent;
 		color: var(--muted);

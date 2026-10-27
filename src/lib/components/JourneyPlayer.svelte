@@ -107,7 +107,8 @@
 		if (!geo) return;
 		stop();
 		map = geo.map;
-		padding = geo.padding;
+		// On a phone the top bar and panel make way while it plays, leaving the player at the top
+		padding = phone() ? { top: 170, right: 30, bottom: 40, left: 30 } : geo.padding;
 		journey = legs(route, geo.places);
 		if (journey.length === 0) return;
 		// Before anything is awaited: browsers only let sound start right from a click
@@ -115,6 +116,7 @@
 		const mood = pickMood(ambient.mood.id);
 		moodId = mood.id;
 		if (music) ambient.start(mood);
+		fullscreen(true);
 
 		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		let zoom = (firstZoom = zoomFor(journey[0].km));
@@ -293,6 +295,7 @@
 		frame = 0;
 		ambient.stop();
 		awake.off();
+		fullscreen(false);
 		marker?.remove();
 		marker = undefined;
 		if (map) {
@@ -354,6 +357,25 @@
 		e.preventDefault();
 		seek(target);
 	}
+
+	const phone = () => matchMedia('(max-width: 640px)').matches;
+
+	/**
+	 * A phone plays the journey full screen where the browser lets a page do that (Android); an
+	 * iPhone doesn't, for anything but a video, so there only the app's own bars make way.
+	 */
+	function fullscreen(on: boolean) {
+		if (typeof document === 'undefined') return;
+		if (on && phone() && document.fullscreenEnabled && !document.fullscreenElement)
+			document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+		else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+	}
+
+	// While the player is open, the top bar and the panel make way on a phone (their own CSS)
+	$effect(() => {
+		document.documentElement.classList.toggle('journey-open', open);
+		return () => document.documentElement.classList.remove('journey-open');
+	});
 
 	/** Crossfades into another mood. */
 	function shuffle() {
@@ -549,7 +571,7 @@
 		padding: 0.25rem 0.5rem;
 		font-variant-numeric: tabular-nums;
 	}
-	/* On a phone the panel folds to the bottom, so the player sits at the top, left of the map buttons */
+	/* On a phone the player sits at the top, left of the map buttons */
 	@media (max-width: 640px) {
 		.player {
 			left: 0.75rem;

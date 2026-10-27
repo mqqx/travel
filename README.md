@@ -88,7 +88,8 @@ with Web Audio, so there is no file to load or license. It comes in eight moods
 reverb; every play picks one at random, and the name under the bar switches to another with a
 crossfade. Each mood's `gain` evens them out at about −24 dB RMS: measure again after changing
 one. It starts on the click that plays the journey, since browsers allow sound only
-then, pauses with it, and the speaker button turns it off for good on that device. While it
+then, pauses with it, and the speaker button turns it off for good on that device. On a phone, the top bar and the panel make way while the player is open, and the journey goes full
+screen where the browser lets a page do that (Android; an iPhone only allows it for videos). While it
 plays, the screen stays on (`KeepAwake`, Screen Wake Lock API); paused, finished or closed, it
 may sleep again.
 

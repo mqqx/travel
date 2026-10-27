@@ -43,6 +43,10 @@
 	/* On a phone the panel sits at the bottom and leaves the globe the upper half; it stays
 	   above the map's credits, which OpenStreetMap's licence wants visible */
 	@media (max-width: 640px) {
+		/* The journey's player takes its place while it is open */
+		:global(html.journey-open) aside {
+			display: none;
+		}
 		aside {
 			top: auto;
 			bottom: 2.25rem;
