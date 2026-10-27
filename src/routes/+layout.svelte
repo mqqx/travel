@@ -96,6 +96,13 @@
 			sans-serif;
 		font-variant-numeric: tabular-nums;
 	}
+	/* The journey on a phone: as tall as the screen without the browser's bars, so scrolling
+	   folds them away (JourneyPlayer) */
+	@media (max-width: 640px) {
+		:global(html.journey-open body) {
+			height: 100lvh;
+		}
+	}
 	:global(a) {
 		color: var(--accent);
 	}
