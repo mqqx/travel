@@ -83,8 +83,11 @@ most, else in the middle of the country's largest polygon. While it plays, only 
 countries reached so far are coloured. The play bar under the caption skips anywhere, with
 a notch per stop (up to 80) and the arrow keys going from stop to stop. Dragging the map pauses it; with reduced motion the
 vehicle jumps from stop to stop. Calm music plays along (`src/lib/ambient.ts`): made in the browser
-with Web Audio, a slow pad through four chords and now and then a chime, so there is no file to
-load or license. It starts on the click that plays the journey, since browsers allow sound only
+with Web Audio, so there is no file to load or license. It comes in eight moods
+(`src/lib/moods.ts`), each a recipe of chords, voices, chimes, drones, a pulse or wind, and its
+reverb; every play picks one at random, and the name under the bar switches to another with a
+crossfade. Each mood's `gain` evens them out at about −24 dB RMS: measure again after changing
+one. It starts on the click that plays the journey, since browsers allow sound only
 then, pauses with it, and the speaker button turns it off for good on that device.
 
 `/import` (`?map=<id>` for a managed map) fills a map from photos or a Google Maps Timeline

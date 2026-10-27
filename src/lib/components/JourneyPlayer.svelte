@@ -3,6 +3,7 @@
 	import { country, type Visits } from '#lib/countries.ts';
 	import { bearing, type Padding, type Point } from '#lib/geo.ts';
 	import { messages, type Locale } from '#lib/i18n.ts';
+	import { pickMood, type MoodId } from '#lib/moods.ts';
 	import {
 		along,
 		legs,
@@ -59,6 +60,8 @@
 	/** Music while it plays; turning it off is remembered on this device */
 	let music = $state(true);
 	const ambient = new Ambient();
+	/** The mood the music is in: a new one each time the journey plays */
+	let moodId = $state<MoodId>('drift');
 	const MUSIC_KEY = 'travel.journeyMusic';
 	/** What the caption shows: the stop being reached and how far along the route it is */
 	let current = $state<{ stop: Stop; mode: Mode | null; step: number; of: number } | null>(null);
@@ -107,7 +110,9 @@
 		if (journey.length === 0) return;
 		// Before anything is awaited: browsers only let sound start right from a click
 		music = readMusic();
-		if (music) ambient.start();
+		const mood = pickMood(ambient.mood.id);
+		moodId = mood.id;
+		if (music) ambient.start(mood);
 
 		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		let zoom = (firstZoom = zoomFor(journey[0].km));
@@ -347,6 +352,13 @@
 		seek(target);
 	}
 
+	/** Crossfades into another mood. */
+	function shuffle() {
+		const mood = pickMood(moodId);
+		moodId = mood.id;
+		ambient.switchTo(mood);
+	}
+
 	function readMusic(): boolean {
 		try {
 			return localStorage.getItem(MUSIC_KEY) !== 'off';
@@ -410,6 +422,11 @@
 				onkeydown={step}
 			/>
 		</div>
+		{#if music}
+			<button class="mood" onclick={shuffle} aria-label={t.journeyMood(t.moods[moodId])}
+				>♪ {t.moods[moodId]} <span aria-hidden="true">⤮</span></button
+			>
+		{/if}
 		<div class="controls">
 			<button
 				class="secondary"
@@ -449,12 +466,24 @@
 		transform: translateX(-50%);
 		display: grid;
 		grid-template-columns: 1fr auto;
-		grid-template-areas: 'caption controls' 'bar bar';
+		grid-template-areas: 'caption controls' 'bar bar' 'mood mood';
 		align-items: center;
 		gap: 0.3rem 0.75rem;
 		width: min(32rem, calc(100% - 23rem));
 		padding: 0.5rem 0.6rem 0.4rem 0.9rem;
 		box-shadow: 0 4px 18px rgb(0 0 0 / 0.18);
+	}
+	.mood {
+		grid-area: mood;
+		justify-self: start;
+		padding: 0;
+		background: none;
+		border: none;
+		color: var(--muted);
+		font-size: 0.8rem;
+	}
+	.mood:hover {
+		color: var(--accent);
 	}
 	.bar {
 		grid-area: bar;

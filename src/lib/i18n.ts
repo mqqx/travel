@@ -1,5 +1,6 @@
 import type { Continent, Overlap, Status } from './countries';
 import type { Mode } from './journey';
+import type { MoodId } from './moods';
 import type { MapStyle } from './styles';
 
 export const LOCALES = ['en', 'de'] as const;
@@ -108,6 +109,17 @@ const en = {
 	journeySpeed: 'Speed',
 	journeyMusic: 'Music',
 	journeyProgress: 'Where in the journey',
+	journeyMood: (mood: string): string => `Music: ${mood}. Play another`,
+	moods: {
+		drift: 'Drift',
+		'night-drive': 'Night Drive',
+		coastal: 'Coastal',
+		snowfall: 'Snowfall',
+		'desert-dusk': 'Desert Dusk',
+		'northern-lights': 'Northern Lights',
+		lantern: 'Lantern',
+		'harbour-morning': 'Harbour Morning'
+	} satisfies Record<MoodId, string>,
 	importLink: 'Fill in from photos or Google Maps …',
 	backTo: (name: string): string => `← ${name}'s map`,
 	importTitle: 'Fill in your map',
@@ -240,6 +252,17 @@ const de: Messages = {
 	journeySpeed: 'Tempo',
 	journeyMusic: 'Musik',
 	journeyProgress: 'Stelle in der Reise',
+	journeyMood: (mood) => `Musik: ${mood}. Eine andere spielen`,
+	moods: {
+		drift: 'Treiben',
+		'night-drive': 'Nachtfahrt',
+		coastal: 'Küste',
+		snowfall: 'Schneefall',
+		'desert-dusk': 'Wüstenabend',
+		'northern-lights': 'Nordlicht',
+		lantern: 'Laterne',
+		'harbour-morning': 'Hafenmorgen'
+	},
 	importLink: 'Aus Fotos oder Google Maps übernehmen …',
 	backTo: (name) => `← Karte von ${name}`,
 	importTitle: 'Deine Karte füllen',
