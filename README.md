@@ -88,7 +88,9 @@ with Web Audio, so there is no file to load or license. It comes in eight moods
 reverb; every play picks one at random, and the name under the bar switches to another with a
 crossfade. Each mood's `gain` evens them out at about −24 dB RMS: measure again after changing
 one. It starts on the click that plays the journey, since browsers allow sound only
-then, pauses with it, and the speaker button turns it off for good on that device.
+then, pauses with it, and the speaker button turns it off for good on that device. While it
+plays, the screen stays on (`KeepAwake`, Screen Wake Lock API); paused, finished or closed, it
+may sleep again.
 
 `/import` (`?map=<id>` for a managed map) fills a map from photos or a Google Maps Timeline
 export, all **in the browser**: the files are never uploaded, only the stays picked on the

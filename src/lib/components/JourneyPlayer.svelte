@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Ambient } from '#lib/ambient.ts';
+	import { KeepAwake } from '#lib/awake.ts';
 	import { country, type Visits } from '#lib/countries.ts';
 	import { bearing, type Padding, type Point } from '#lib/geo.ts';
 	import { messages, type Locale } from '#lib/i18n.ts';
@@ -60,6 +61,7 @@
 	/** Music while it plays; turning it off is remembered on this device */
 	let music = $state(true);
 	const ambient = new Ambient();
+	const awake = new KeepAwake();
 	/** The mood the music is in: a new one each time the journey plays */
 	let moodId = $state<MoodId>('drift');
 	const MUSIC_KEY = 'travel.journeyMusic';
@@ -290,6 +292,7 @@
 		if (frame) cancelAnimationFrame(frame);
 		frame = 0;
 		ambient.stop();
+		awake.off();
 		marker?.remove();
 		marker = undefined;
 		if (map) {
@@ -377,6 +380,12 @@
 		if (music && !paused && !done) ambient.start();
 		else ambient.stop(0.5);
 	}
+
+	// The screen stays on while the journey plays, and may sleep once it pauses or ends
+	$effect(() => {
+		if (open && !paused && !done) awake.on();
+		else awake.off();
+	});
 
 	onDestroy(stop);
 </script>
