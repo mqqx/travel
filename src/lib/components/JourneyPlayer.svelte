@@ -371,14 +371,9 @@
 		else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
 	}
 
-	// While the player is open, the top bar and the panel make way on a phone (their own CSS),
-	// and the page grows to the height the screen has without the browser's bars. It can then
-	// scroll by just their height, which is what makes a phone's browser fold them away: here
-	// on opening, if the browser lets a page do it, else by a swipe up on the player.
+	// While the player is open, the top bar and the panel make way on a phone (their own CSS)
 	$effect(() => {
 		document.documentElement.classList.toggle('journey-open', open);
-		if (open && phone())
-			requestAnimationFrame(() => window.scrollTo({ top: document.documentElement.scrollHeight }));
 		return () => document.documentElement.classList.remove('journey-open');
 	});
 

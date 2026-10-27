@@ -89,9 +89,7 @@ reverb; every play picks one at random, and the name under the bar switches to a
 crossfade. Each mood's `gain` evens them out at about −24 dB RMS: measure again after changing
 one. It starts on the click that plays the journey, since browsers allow sound only
 then, pauses with it, and the speaker button turns it off for good on that device. On a phone, the top bar and the panel make way while the player is open, and the journey goes full
-screen where the browser lets a page do that (Android; an iPhone only allows it for videos). There the page grows to the height the screen has
-without the browser's bars (`100lvh`), so it can scroll by their height and the browser folds them
-away: on opening if it lets a page scroll itself, else by a swipe up on the player. While it
+screen where the browser lets a page do that (Android; an iPhone only allows it for videos). While it
 plays, the screen stays on (`KeepAwake`, Screen Wake Lock API); paused, finished or closed, it
 may sleep again.
 
