@@ -18,6 +18,15 @@ const VOLUME = 0.9;
 
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
+/**
+ * iOS treats Web Audio as background sound and mutes it in silent mode, however loud the
+ * phone is set; saying it is playback, as a music player would, lets it through (Safari 16.4+).
+ */
+function audioSession(type: 'playback' | 'auto') {
+	const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+	if (session) session.type = type;
+}
+
 export class Ambient {
 	#context: AudioContext | undefined;
 	#master: GainNode | undefined;
@@ -30,6 +39,7 @@ export class Ambient {
 	/** Fades in; call from a click, since browsers only allow sound after one. */
 	start() {
 		if (this.#running) return;
+		audioSession('playback');
 		const context = (this.#context ??= this.#build());
 		void context.resume();
 		this.#fade(VOLUME, 3);
@@ -45,6 +55,10 @@ export class Ambient {
 		for (const timer of this.#timers) clearTimeout(timer);
 		this.#timers.clear();
 		this.#fade(0, seconds);
+		// Back to background sound once faded, so other apps' audio isn't held up
+		setTimeout(() => {
+			if (!this.#running) audioSession('auto');
+		}, seconds * 1000);
 	}
 
 	#build(): AudioContext {
