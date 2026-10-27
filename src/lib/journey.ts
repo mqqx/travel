@@ -1,11 +1,13 @@
 import { distanceKm, greatCircle, type Point } from './geo';
-import type { Residences, Stay } from './stays';
+import type { Place, Places as KnownPlaces, Residences, Stay } from './stays';
 
 /** Arriving in a country on a day. */
 export interface Stop {
 	country: string;
 	/** YYYY-MM-DD */
 	day: string;
+	/** Roughly where, when known; else the middle of the country */
+	place?: Place;
 }
 
 export type Mode = 'car' | 'plane';
@@ -27,11 +29,14 @@ export interface Places {
 
 /** Further than this, even next door is a flight: Moscow to Pyongyang, Paris to Cayenne */
 const DRIVE_KM = 1500;
+/** How far a hop bows out, as a share of its length; more for each time it was taken before */
+const BEND: Record<Mode, number> = { car: 0.12, plane: 0.16 };
 
 interface Span {
 	country: string;
 	from: string;
 	to: string;
+	place?: Place;
 }
 
 const nextDay = (day: string) =>
@@ -40,19 +45,27 @@ const nextDay = (day: string) =>
 /**
  * The countries someone went to, in order, from their stays and the places they lived. A
  * stay inside a longer one is a trip from there: after it, the journey goes back, unless the
- * next trip starts the day after. Nothing still ahead counts.
+ * next trip starts the day after. Nothing still ahead counts. Each stop is where the stay
+ * was, if an import knew, else where in the country someone was most (`places`).
  */
 export function stops(
-	stays: Pick<Stay, 'country' | 'from' | 'to'>[],
+	stays: (Pick<Stay, 'country' | 'from' | 'to'> & { place?: Place | null })[],
 	residences: Residences,
-	today: string
+	today: string,
+	places: KnownPlaces = {}
 ): Stop[] {
 	const spans: Span[] = [
-		...stays.map(({ country, from, to }) => ({ country, from, to })),
+		...stays.map(({ country, from, to, place }) => ({
+			country,
+			from,
+			to,
+			place: place ?? places[country]
+		})),
 		...Object.entries(residences).map(([country, r]) => ({
 			country,
 			from: r.from,
-			to: r.until ?? today
+			to: r.until ?? today,
+			place: places[country]
 		}))
 	]
 		.filter((s) => s.from <= today)
@@ -60,8 +73,9 @@ export function stops(
 		.sort((a, b) => a.from.localeCompare(b.from) || b.to.localeCompare(a.to));
 
 	const result: Stop[] = [];
-	const go = (country: string, day: string) => {
-		if (result.at(-1)?.country !== country) result.push({ country, day });
+	const go = ({ country, place }: Span, day: string) => {
+		if (result.at(-1)?.country !== country)
+			result.push(place ? { country, day, place } : { country, day });
 	};
 	const open: Span[] = [];
 	/** Closes the spans over by `day`, going back to the one around them if there is time */
@@ -70,30 +84,41 @@ export function stops(
 			const ended = open.pop()!;
 			while (open.length > 0 && open.at(-1)!.to <= ended.to) open.pop();
 			const back = nextDay(ended.to);
-			if (open.length > 0 && back < day) go(open.at(-1)!.country, back);
+			if (open.length > 0 && back < day) go(open.at(-1)!, back);
 		}
 	};
 	for (const span of spans) {
 		unwind(span.from);
 		open.push(span);
-		go(span.country, span.from);
+		go(span, span.from);
 	}
 	unwind('9999-12-31');
 	return result;
 }
 
-/** How to get from each stop to the next: by car next door, else flying. */
+/**
+ * How to get from each stop to the next: by car next door, else flying. Each hop bows out to
+ * its right, a little more each time the same one is taken again, so trips there and back
+ * and the same trip twice don't draw over each other.
+ */
 export function legs(route: Stop[], places: Places): Leg[] {
 	const result: Leg[] = [];
+	const taken = new Map<string, number>();
+	const pointOf = (stop: Stop): Point | undefined =>
+		stop.place ? [stop.place.lon, stop.place.lat] : places.centres.get(stop.country);
 	for (let i = 1; i < route.length; i++) {
 		const [from, to] = [route[i - 1], route[i]];
-		const a = places.centres.get(from.country);
-		const b = places.centres.get(to.country);
+		const a = pointOf(from);
+		const b = pointOf(to);
 		if (!a || !b) continue;
 		const km = distanceKm(a, b);
 		const mode: Mode =
 			km <= DRIVE_KM && places.neighbours.get(from.country)?.has(to.country) ? 'car' : 'plane';
-		result.push({ from, to, mode, km, path: greatCircle(a, b, mode === 'car' ? 16 : 64) });
+		const key = `${from.country}>${to.country}`;
+		const before = taken.get(key) ?? 0;
+		taken.set(key, before + 1);
+		const bend = BEND[mode] * (1 + 0.6 * Math.min(before, 3));
+		result.push({ from, to, mode, km, path: greatCircle(a, b, mode === 'car' ? 24 : 64, bend) });
 	}
 	return result;
 }

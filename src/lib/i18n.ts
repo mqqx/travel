@@ -111,7 +111,7 @@ const en = {
 	importTitle: 'Fill in your map',
 	importTitleFor: (name: string): string => `Fill in ${name}'s map`,
 	importIntro:
-		'Countries and dates are worked out right here on your device. Your photos and files are never uploaded: only the stays you tick below are saved.',
+		'Countries and dates are worked out right here on your device. Your photos and files are never uploaded: only the stays you tick below are saved, with roughly where you were (to about 10 km), so the journey lands in the right place.',
 	importPhotos: 'From photos',
 	importPhotosHint:
 		'Pick photos or a whole folder. Photos with a location show where and when you were; others are skipped.',
@@ -241,7 +241,7 @@ const de: Messages = {
 	importTitle: 'Deine Karte füllen',
 	importTitleFor: (name) => `Die Karte von ${name} füllen`,
 	importIntro:
-		'Länder und Daten werden hier auf deinem Gerät ermittelt. Deine Fotos und Dateien werden nie hochgeladen: gespeichert werden nur die Aufenthalte, die du unten anhakst.',
+		'Länder und Daten werden hier auf deinem Gerät ermittelt. Deine Fotos und Dateien werden nie hochgeladen: gespeichert werden nur die Aufenthalte, die du unten anhakst, mit dem ungefähren Ort (auf etwa 10 km), damit die Reise an der richtigen Stelle landet.',
 	importPhotos: 'Aus Fotos',
 	importPhotosHint:
 		'Fotos oder einen ganzen Ordner auswählen. Fotos mit Ort zeigen, wo und wann du warst; die anderen werden übersprungen.',

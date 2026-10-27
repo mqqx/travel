@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { openDb, type Db } from './db';
 import { mapOf, setVisit, visits } from './maps';
-import { addStays, deleteStay, InvalidStay, mapOfStay, staysOf } from './stays';
+import { addStays, deleteStay, InvalidStay, mapOfStay, placesOf, staysOf } from './stays';
 
 let db: Db;
 let map: number;
@@ -16,7 +16,7 @@ describe('addStays', () => {
 	it('shouldStoreTheStaysAndMarkTheCountryVisited_whenAdded', () => {
 		addStays(db, map, [{ country: 'JPN', from: '2019-04-03', to: '2019-04-17' }], TODAY);
 		expect(staysOf(db, map)).toEqual([
-			{ id: expect.any(Number), country: 'JPN', from: '2019-04-03', to: '2019-04-17' }
+			{ id: expect.any(Number), country: 'JPN', from: '2019-04-03', to: '2019-04-17', place: null }
 		]);
 		expect(visits(db, map)).toEqual({ JPN: 'visited' });
 	});
@@ -70,5 +70,45 @@ describe('deleteStay', () => {
 		deleteStay(db, stay.id);
 		expect(staysOf(db, map)).toEqual([]);
 		expect(visits(db, map)).toEqual({ JPN: 'visited' });
+	});
+});
+
+describe('places', () => {
+	it('shouldKeepRoughPlaces_whenAnImportKnowsThem', () => {
+		setVisit(db, map, 'DEU', 'lived');
+		addStays(
+			db,
+			map,
+			[
+				{
+					country: 'JPN',
+					from: '2019-04-03',
+					to: '2019-04-17',
+					place: { lat: 35.6895, lon: 139.6917 }
+				}
+			],
+			TODAY,
+			{
+				DEU: { lat: 52.5208, lon: 13.4094 },
+				JPN: { lat: 35.6895, lon: 139.6917 },
+				FRA: { lat: 48.85, lon: 2.35 }
+			}
+		);
+		expect(staysOf(db, map)[0].place).toEqual({ lat: 35.7, lon: 139.7 });
+		// France isn't marked, so there is no country to keep its place on
+		expect(placesOf(db, map)).toEqual({
+			DEU: { lat: 52.5, lon: 13.4 },
+			JPN: { lat: 35.7, lon: 139.7 }
+		});
+	});
+
+	it('shouldRefuse_whenAPlaceIsOffTheGlobe', () => {
+		const stay = { country: 'JPN', from: '2019-04-03', to: '2019-04-17' };
+		expect(() => addStays(db, map, [{ ...stay, place: { lat: 95, lon: 0 } }], TODAY)).toThrow(
+			InvalidStay
+		);
+		expect(() => addStays(db, map, [stay], TODAY, { JPN: { lat: 0, lon: 200 } })).toThrow(
+			InvalidStay
+		);
 	});
 });

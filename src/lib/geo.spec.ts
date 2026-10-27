@@ -92,3 +92,16 @@ describe('greatCircle', () => {
 			expect(Math.abs(path[i][0] - path[i - 1][0])).toBeLessThan(180);
 	});
 });
+
+describe('greatCircle with a bend', () => {
+	it('shouldBowOutToTheRight_whenBent', () => {
+		// Going east along the equator, right is south
+		const east = greatCircle([0, 0], [20, 0], 16, 0.2);
+		expect(east[8][1]).toBeLessThan(-3);
+		expect(east[0]).toEqual([0, 0]);
+		expect(east[16][0]).toBeCloseTo(20);
+		expect(east[16][1]).toBeCloseTo(0);
+		// The way back bows out the other side
+		expect(greatCircle([20, 0], [0, 0], 16, 0.2)[8][1]).toBeGreaterThan(3);
+	});
+});

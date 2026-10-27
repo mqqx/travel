@@ -7,9 +7,39 @@ export interface Stay {
 	/** YYYY-MM-DD */
 	from: string;
 	to: string;
+	/** Roughly where, when an import knew: where most of its points were */
+	place: Place | null;
 }
 
-export type NewStay = Omit<Stay, 'id'>;
+export type NewStay = Omit<Stay, 'id' | 'place'> & { place?: Place | null };
+
+/**
+ * Roughly where someone was, to a tenth of a degree (about 10 km): enough for the journey
+ * to land in the right part of a country, not enough to point at a house.
+ */
+export interface Place {
+	lat: number;
+	lon: number;
+}
+
+/** A map's places by country: where in each country someone was most. */
+export type Places = Record<string, Place>;
+
+const tenth = (value: number) => Math.round(value * 10) / 10;
+
+export const roundPlace = ({ lat, lon }: Place): Place => ({ lat: tenth(lat), lon: tenth(lon) });
+
+export const isPlace = (value: unknown): value is Place => {
+	const p = value as Partial<Place> | null;
+	return (
+		typeof p === 'object' &&
+		p !== null &&
+		typeof p.lat === 'number' &&
+		typeof p.lon === 'number' &&
+		Math.abs(p.lat) <= 90 &&
+		Math.abs(p.lon) <= 180
+	);
+};
 
 /** When someone lived in a country they marked lived; no `until` while they still live there. */
 export interface Residence {

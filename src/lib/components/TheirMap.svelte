@@ -18,7 +18,13 @@
 	} from '#lib/countries.ts';
 	import { messages, type Locale } from '#lib/i18n.ts';
 	import { stops } from '#lib/journey.ts';
-	import { formatResidence, inResidenceOrder, type Residences, type Stay } from '#lib/stays.ts';
+	import {
+		formatResidence,
+		inResidenceOrder,
+		type Places,
+		type Residences,
+		type Stay
+	} from '#lib/stays.ts';
 	import type { MapStyle } from '#lib/styles.ts';
 
 	interface Props {
@@ -26,6 +32,7 @@
 		theirs: Visits;
 		theirStays: Stay[];
 		theirResidences: Residences;
+		theirPlaces: Places;
 		mine: Visits;
 		locale: Locale;
 		mapStyle: MapStyle;
@@ -41,6 +48,7 @@
 		theirs,
 		theirStays,
 		theirResidences,
+		theirPlaces,
 		mine,
 		locale,
 		mapStyle,
@@ -63,7 +71,9 @@
 	const overlap = $derived(t.overlap(person));
 	const chosen = $derived(selected ? country(selected) : undefined);
 
-	const route = $derived(stops(theirStays, theirResidences, new Date().toISOString().slice(0, 10)));
+	const route = $derived(
+		stops(theirStays, theirResidences, new Date().toISOString().slice(0, 10), theirPlaces)
+	);
 	const livedNotes = $derived(
 		Object.fromEntries(
 			Object.entries(theirResidences).map(([id, r]) => [id, formatResidence(r, locale)])

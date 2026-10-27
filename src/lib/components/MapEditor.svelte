@@ -21,6 +21,7 @@
 		formatResidence,
 		inResidenceOrder,
 		type Residence,
+		type Places,
 		type Residences,
 		type Stay
 	} from '#lib/stays.ts';
@@ -34,6 +35,8 @@
 		initial: Visits;
 		initialStays: Stay[];
 		initialResidences: Residences;
+		/** Where in each country the person was most, from an import */
+		initialPlaces: Places;
 		locale: Locale;
 		mapStyle: MapStyle;
 		/** The import page for this map */
@@ -50,6 +53,7 @@
 		initial,
 		initialStays,
 		initialResidences,
+		initialPlaces,
 		locale,
 		mapStyle,
 		intro,
@@ -62,6 +66,8 @@
 	let stays = $state<Stay[]>([...initialStays]);
 	// svelte-ignore state_referenced_locally
 	let residences = $state<Residences>({ ...initialResidences });
+	// svelte-ignore state_referenced_locally
+	let places = $state<Places>({ ...initialPlaces });
 	/** While the journey plays, the countries it has reached */
 	let reached = $state<Visits | null>(null);
 	let selected = $state<string | null>(null);
@@ -76,7 +82,7 @@
 	const summary = $derived(summarize(visits));
 	const chosen = $derived(selected ? country(selected) : undefined);
 	const ids = (status: Status) => Object.keys(visits).filter((id) => visits[id] === status);
-	const route = $derived(stops(stays, residences, new Date().toISOString().slice(0, 10)));
+	const route = $derived(stops(stays, residences, new Date().toISOString().slice(0, 10), places));
 	const livedNotes = $derived(
 		Object.fromEntries(
 			Object.entries(residences).map(([id, r]) => [id, formatResidence(r, locale)])
@@ -105,7 +111,11 @@
 				body: JSON.stringify({ map: mapId, stays: [{ country: id, from, to }] })
 			});
 			if (!response.ok) throw new Error(`HTTP ${response.status}`);
-			({ stays, visits } = (await response.json()) as { stays: Stay[]; visits: Visits });
+			({ stays, visits, places } = (await response.json()) as {
+				stays: Stay[];
+				visits: Visits;
+				places: Places;
+			});
 			return true;
 		} catch {
 			problem = t.saveFailed;

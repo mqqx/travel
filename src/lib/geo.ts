@@ -121,10 +121,12 @@ export function bearing(a: Point, b: Point): number {
 }
 
 /**
- * The shortest way over the globe in evenly spaced points, the way a plane flies. Longitudes
- * run on past ±180 rather than jump, so a flight over the Pacific doesn't cross the whole map.
+ * The shortest way over the globe in evenly spaced points, the way a plane flies. `bend`
+ * bows it out to the right of the way it goes, by that share of its length in the middle,
+ * so the way back takes another line. Longitudes run on past ±180 rather than jump, so a
+ * flight over the Pacific doesn't cross the whole map.
  */
-export function greatCircle(a: Point, b: Point, steps: number): Point[] {
+export function greatCircle(a: Point, b: Point, steps: number, bend = 0): Point[] {
 	const toVector = ([lon, lat]: Point) => [
 		Math.cos(rad(lat)) * Math.cos(rad(lon)),
 		Math.cos(rad(lat)) * Math.sin(rad(lon)),
@@ -133,6 +135,13 @@ export function greatCircle(a: Point, b: Point, steps: number): Point[] {
 	const va = toVector(a);
 	const vb = toVector(b);
 	const angle = Math.acos(Math.min(1, va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2]));
+	// Pointing left of the way from a to b; its opposite is right
+	const normal = [
+		va[1] * vb[2] - va[2] * vb[1],
+		va[2] * vb[0] - va[0] * vb[2],
+		va[0] * vb[1] - va[1] * vb[0]
+	];
+	const length = Math.hypot(...normal);
 	const points: Point[] = [];
 	for (let i = 0; i <= steps; i++) {
 		const f = i / steps;
@@ -141,7 +150,8 @@ export function greatCircle(a: Point, b: Point, steps: number): Point[] {
 		else {
 			const wa = Math.sin((1 - f) * angle) / Math.sin(angle);
 			const wb = Math.sin(f * angle) / Math.sin(angle);
-			const [x, y, z] = [0, 1, 2].map((k) => wa * va[k] + wb * vb[k]);
+			const out = length > 0 ? (bend * angle * Math.sin(Math.PI * f)) / length : 0;
+			const [x, y, z] = [0, 1, 2].map((k) => wa * va[k] + wb * vb[k] - out * normal[k]);
 			point = [deg(Math.atan2(y, x)), deg(Math.atan2(z, Math.hypot(x, y)))];
 		}
 		const previous = points.at(-1);

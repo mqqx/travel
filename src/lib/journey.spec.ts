@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { greatCircle } from './geo';
 import { along, legs, pathUpTo, stops, type Places } from './journey';
 
 const TODAY = '2026-10-26';
@@ -64,6 +65,24 @@ describe('stops', () => {
 		expect(route.map((s) => s.country)).toEqual(['FRA']);
 	});
 
+	it('shouldUseTheCountrysPlace_whenAStayHasNoneOfItsOwn', () => {
+		const route = stops(
+			[
+				{ country: 'ITA', from: '2019-08-01', to: '2019-08-10', place: { lat: 41.9, lon: 12.5 } },
+				{ country: 'FRA', from: '2019-08-11', to: '2019-08-14' }
+			],
+			{ DEU: { from: '2015-09-01', until: null } },
+			TODAY,
+			{ DEU: { lat: 48.1, lon: 11.6 }, ITA: { lat: 45.5, lon: 9.2 } }
+		);
+		expect(route.map((s) => s.place)).toEqual([
+			{ lat: 48.1, lon: 11.6 },
+			{ lat: 41.9, lon: 12.5 },
+			undefined,
+			{ lat: 48.1, lon: 11.6 }
+		]);
+	});
+
 	it('shouldStayPut_whenTwoStaysAreInTheSameCountry', () => {
 		const route = stops(
 			[
@@ -98,6 +117,25 @@ describe('legs', () => {
 			'car',
 			'plane'
 		]);
+	});
+
+	it('shouldLandWhereSomeoneWas_whenThePlaceIsKnown', () => {
+		const [leg] = legs([at('DEU'), { ...at('FRA'), place: { lat: 43.3, lon: 5.4 } }], places);
+		expect(leg.path[0]).toEqual([10.4, 51.1]);
+		expect(leg.path.at(-1)![0]).toBeCloseTo(5.4);
+		expect(leg.path.at(-1)![1]).toBeCloseTo(43.3);
+	});
+
+	it('shouldBendFurther_whenTheSameHopIsTakenAgain', () => {
+		const [out, back, again] = legs([at('DEU'), at('JPN'), at('DEU'), at('JPN')], places);
+		const middle = (leg: { path: [number, number][] }) => leg.path[32];
+		const straight = greatCircle([10.4, 51.1], [138, 36], 64)[32];
+		const off = (p: [number, number]) => Math.hypot(p[0] - straight[0], p[1] - straight[1]);
+		expect(off(middle(again))).toBeGreaterThan(off(middle(out)));
+		// There and back bow out on different sides
+		expect(Math.sign(middle(out)[1] - straight[1])).not.toBe(
+			Math.sign(middle(back)[1] - straight[1])
+		);
 	});
 
 	it('shouldFly_whenTheBorderIsOverseas', () => {

@@ -71,6 +71,14 @@ const MIGRATIONS = [
 	`
 	ALTER TABLE visit ADD COLUMN lived_from TEXT;
 	ALTER TABLE visit ADD COLUMN lived_until TEXT;
+	`,
+	// Roughly where (a tenth of a degree, about 10 km), from an import: per stay where most of
+	// its points were, per country where someone was most, for the journey to land there
+	`
+	ALTER TABLE stay ADD COLUMN lat REAL;
+	ALTER TABLE stay ADD COLUMN lon REAL;
+	ALTER TABLE visit ADD COLUMN lat REAL;
+	ALTER TABLE visit ADD COLUMN lon REAL;
 	`
 ];
 

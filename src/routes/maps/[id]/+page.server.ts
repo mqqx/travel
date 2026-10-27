@@ -1,7 +1,7 @@
 import { db } from '#lib/server/app.ts';
 import { mapOf, residences, visits } from '#lib/server/maps.ts';
 import { editableMap, viewableMap } from '#lib/server/people.ts';
-import { staysOf } from '#lib/server/stays.ts';
+import { placesOf, staysOf } from '#lib/server/stays.ts';
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
@@ -24,7 +24,8 @@ export const load: PageServerLoad = ({ locals, params, url }) => {
 			person: managed.name,
 			visits: visits(db(), id),
 			stays: staysOf(db(), id),
-			residences: residences(db(), id)
+			residences: residences(db(), id),
+			places: placesOf(db(), id)
 		};
 	}
 	const theirs = viewableMap(db(), locals.user, id);
@@ -38,6 +39,7 @@ export const load: PageServerLoad = ({ locals, params, url }) => {
 		theirs: visits(db(), id),
 		theirStays: staysOf(db(), id),
 		theirResidences: residences(db(), id),
+		theirPlaces: placesOf(db(), id),
 		mine: visits(db(), mine.id)
 	};
 };

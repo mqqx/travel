@@ -5,7 +5,7 @@
 	import type { GeoPoint } from '#lib/import/points.ts';
 	import { propose, type Proposal } from '#lib/import/propose.ts';
 	import { messages } from '#lib/i18n.ts';
-	import { formatStay } from '#lib/stays.ts';
+	import { formatStay, type Places } from '#lib/stays.ts';
 	import type { FeatureCollection } from 'geojson';
 	import type { PageProps } from './$types';
 
@@ -24,6 +24,7 @@
 	let rows = $state<Row[]>([]);
 	let notes = $state<string[]>([]);
 	let home = $state<string | undefined>();
+	let places: Places = {};
 	let problem = $state<string | null>(null);
 	let saving = $state(false);
 
@@ -58,6 +59,7 @@
 			const [{ points, notes: found }, countryIndex] = await Promise.all([read(), index()]);
 			const result = propose(points, countryIndex, data.stays, GAP[kind]);
 			home = result.home;
+			places = result.places;
 			rows = result.stays.map((s) => ({ ...s, chosen: !s.known && s.country !== home }));
 			notes = [...found, ...(result.unplaced > 0 ? [t.importAtSea(result.unplaced)] : [])];
 			if (rows.length === 0) problem = t.importNothing;
@@ -105,7 +107,14 @@
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({
 					map: data.mapId,
-					stays: chosen.map(({ country, from, to }) => ({ country, from, to }))
+					stays: chosen.map(({ country, from, to, place }) => ({ country, from, to, place })),
+					// Where in each country most points were: for the ticked ones, and for home,
+					// whose stays start unticked but which the journey keeps coming back to
+					places: Object.fromEntries(
+						Object.entries(places).filter(
+							([id]) => id === home || chosen.some((r) => r.country === id)
+						)
+					)
 				})
 			});
 			if (!response.ok) throw new Error(`HTTP ${response.status}`);

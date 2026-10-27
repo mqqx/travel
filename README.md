@@ -75,9 +75,11 @@ _Play the journey_ flies through the stays and homes in order (`stops` in `src/l
 a stay inside a home's dates is a trip from there, so the journey goes back home after it,
 unless the next trip starts the day after. Nothing still ahead is played. Each hop is a car
 when the two countries share a border and lie at most 1,500 km apart, a plane otherwise,
-along the great circle (`legs`). Neighbours are the countries whose shapes share corners
-(`neighbours` in `src/lib/geo.ts`), worked out in the browser on the first play; a hop
-starts and ends in the middle of each country's largest polygon. While it plays, only the
+along the great circle bowed out to its right (`legs`): there and back take different lines,
+and a hop taken again bows out further. Neighbours are the countries whose shapes share
+corners (`neighbours` in `src/lib/geo.ts`), worked out in the browser on the first play. A
+hop lands where the stay was if an import knew, else where in the country the person was
+most, else in the middle of the country's largest polygon. While it plays, only the
 countries reached so far are coloured. Dragging the map pauses it; with reduced motion the
 vehicle jumps from stop to stop.
 
@@ -95,6 +97,11 @@ the GPS position. The pieces, in `src/lib/import/`:
 - `propose.ts` turns each country's days into stays, bridging gaps (3 empty days for photos,
   1 for a timeline), flags stays already on the map and spots home (most days, at least two
   months and a third of all), whose stays start unticked
+- each stay keeps roughly where it was (`stay.lat`/`lon`), and each country where most points
+  were (`visit.lat`/`lon`, sent for the ticked countries and home): the square of a tenth of a
+  degree (about 10 km) most points fell in, rounded again on the server, so a map shows the
+  town, never the house. Stays imported before this have none; importing again fills in the
+  countries' places
 
 ## Data
 

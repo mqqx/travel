@@ -14,6 +14,7 @@
 	initial={data.visits}
 	initialStays={data.stays}
 	initialResidences={data.residences}
+	initialPlaces={data.places}
 	locale={data.locale}
 	mapStyle={data.mapStyle}
 >
