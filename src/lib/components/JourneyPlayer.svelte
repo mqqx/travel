@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Ambient } from '#lib/ambient.ts';
 	import { country, type Visits } from '#lib/countries.ts';
 	import { bearing, type Padding, type Point } from '#lib/geo.ts';
 	import { messages, type Locale } from '#lib/i18n.ts';
@@ -55,6 +56,10 @@
 	let paused = $state(false);
 	let done = $state(false);
 	let speed = $state(1);
+	/** Music while it plays; turning it off is remembered on this device */
+	let music = $state(true);
+	const ambient = new Ambient();
+	const MUSIC_KEY = 'travel.journeyMusic';
 	/** What the caption shows: the stop being reached and how far along the route it is */
 	let current = $state<{ stop: Stop; mode: Mode | null; step: number; of: number } | null>(null);
 
@@ -93,6 +98,9 @@
 		padding = geo.padding;
 		journey = legs(route, geo.places);
 		if (journey.length === 0) return;
+		// Before anything is awaited: browsers only let sound start right from a click
+		music = readMusic();
+		if (music) ambient.start();
 
 		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		segments = [{ kind: 'dwell', leg: -1, ms: INTRO_MS + DWELL_MS }];
@@ -127,7 +135,10 @@
 
 	/** Dragging the map pauses, so the person can look around. */
 	function interrupt(e: MapLibreEvent) {
-		if ((e as MapLibreEvent & { originalEvent?: Event }).originalEvent && !done) paused = true;
+		if ((e as MapLibreEvent & { originalEvent?: Event }).originalEvent && !done && !paused) {
+			paused = true;
+			ambient.stop();
+		}
 	}
 
 	function tick(now: number) {
@@ -135,7 +146,10 @@
 		last = now;
 		const missing = !map!.getSource(SOURCE);
 		if (missing || elapsed !== rendered) render(missing);
-		if (elapsed >= total) done = true;
+		if (elapsed >= total && !done) {
+			done = true;
+			ambient.stop(4);
+		}
 		frame = requestAnimationFrame(tick);
 	}
 
@@ -254,6 +268,7 @@
 		// Also runs when the server renders the page, which has no animation frames
 		if (frame) cancelAnimationFrame(frame);
 		frame = 0;
+		ambient.stop();
 		marker?.remove();
 		marker = undefined;
 		if (map) {
@@ -278,7 +293,31 @@
 				padding,
 				duration: INTRO_MS
 			});
-		} else paused = !paused;
+			if (music) ambient.start();
+		} else {
+			paused = !paused;
+			if (paused) ambient.stop();
+			else if (music) ambient.start();
+		}
+	}
+
+	function readMusic(): boolean {
+		try {
+			return localStorage.getItem(MUSIC_KEY) !== 'off';
+		} catch {
+			return true;
+		}
+	}
+
+	function toggleMusic() {
+		music = !music;
+		try {
+			localStorage.setItem(MUSIC_KEY, music ? 'on' : 'off');
+		} catch {
+			// Only a preference: next time simply starts with music again
+		}
+		if (music && !paused && !done) ambient.start();
+		else ambient.stop(0.5);
 	}
 
 	onDestroy(stop);
@@ -308,6 +347,19 @@
 				class="secondary"
 				onclick={() => (speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
 				aria-label={t.journeySpeed}>{speed}×</button
+			>
+			<button
+				class="secondary"
+				onclick={toggleMusic}
+				aria-label={t.journeyMusic}
+				aria-pressed={music}
+				><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"
+					><path
+						d={music
+							? 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z'
+							: 'M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z'}
+					/></svg
+				></button
 			>
 			<button class="secondary" onclick={stop} aria-label={t.close}>×</button>
 		</div>
@@ -348,6 +400,11 @@
 		display: flex;
 		gap: 0.3rem;
 		flex-shrink: 0;
+	}
+	.controls svg {
+		display: block;
+		margin: auto;
+		fill: currentColor;
 	}
 	.controls button {
 		min-width: 2.2rem;

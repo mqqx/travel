@@ -81,7 +81,10 @@ corners (`neighbours` in `src/lib/geo.ts`), worked out in the browser on the fir
 hop lands where the stay was if an import knew, else where in the country the person was
 most, else in the middle of the country's largest polygon. While it plays, only the
 countries reached so far are coloured. Dragging the map pauses it; with reduced motion the
-vehicle jumps from stop to stop.
+vehicle jumps from stop to stop. Calm music plays along (`src/lib/ambient.ts`): made in the browser
+with Web Audio, a slow pad through four chords and now and then a chime, so there is no file to
+load or license. It starts on the click that plays the journey, since browsers allow sound only
+then, pauses with it, and the speaker button turns it off for good on that device.
 
 `/import` (`?map=<id>` for a managed map) fills a map from photos or a Google Maps Timeline
 export, all **in the browser**: the files are never uploaded, only the stays picked on the
