@@ -10,12 +10,14 @@ the switch in the top bar overrides it and is remembered in a cookie (`pickLocal
 place names follow the language. SvelteKit 3 (Svelte 5) on Node 24, SQLite through the built-in
 `node:sqlite`, one container; the same setup as [rent](https://github.com/mqqx/rent).
 
+Why something is built the way it is, is in [docs/decisions.md](docs/decisions.md).
+
 ## The map
 
 - **MapLibre GL JS** draws the map: a globe when zoomed out, a flat street map close in, and the
-  button under the zoom switches between globe and flat map. No key and no billing: the vector
-  tiles come from [OpenFreeMap](https://openfreemap.org) (`positron` light, `dark` dark), with
-  OpenStreetMap's place names in the page's language where they exist.
+  button under the zoom switches between globe and flat map. The vector tiles come from
+  [OpenFreeMap](https://openfreemap.org) (`positron` light, `dark` dark), with OpenStreetMap's
+  place names in the page's language where they exist; no key and no billing ([D1](docs/decisions.md#d1)).
 - **Three looks**, picked with the name and switched with the layers button on the map
   (saved per person, `PUT /api/style`): _Plain_ (`positron`, or `dark` in dark mode), _Colorful_
   (`liberty`), and _Satellite_: the [EOxCloudless](https://cloudless.eox.at) 2024 photo of the
@@ -23,7 +25,7 @@ place names follow the language. SvelteKit 3 (Svelte 5) on Node 24, SQLite throu
   `liberty`. The previews are `static/styles/*.jpg`, screenshots of the app with dummy data.
   The credits start folded behind the ⓘ; the globe has MapLibre's atmosphere glow.
 - **Countries** are Natural Earth's 1:50m admin-0 shapes (public domain, 242 of them), keyed by
-  `ADM0_A3`, because the ISO codes are missing for France, Norway and Kosovo there.
+  `ADM0_A3` ([D2](docs/decisions.md#d2)).
   `npm run countries` builds `static/countries.geojson` (the shapes the map colours) and
   `src/lib/countries.json` (English and German names and continents; the server checks codes against it).
   Both are committed; rerun it only to move to another Natural Earth release.
@@ -38,13 +40,13 @@ its own module, and Vite moves that module both in `vite dev` and in the build.
 Others only ever see a name: on the first visit everyone picks one (`/name`, unique ignoring
 case, changeable from the top bar), and the map stays hidden from others until then. The
 pages and endpoints that show someone else's map work by map id and carry the name only;
-emails stay in the database as the sign-in key.
+emails stay in the database as the sign-in key ([D4](docs/decisions.md#d4)).
 
 For now everyone who can sign in sees every named person's map. Who may see whose map is one
 rule, `canView` in `src/lib/server/people.ts`; sharing with chosen friends only would change it
-alone. `/maps/<id>` shows such a map read-only, and its comparison (`compare` in
-`src/lib/countries.ts`) treats visited and lived as "been": both been, only you, only them,
-a shared wish, and your wishes they have been to.
+alone ([D5](docs/decisions.md#d5)). `/maps/<id>` shows such a map read-only, and its comparison
+(`compare` in `src/lib/countries.ts`) treats visited and lived as "been": both been, only you,
+only them, a shared wish, and your wishes they have been to.
 
 ## People who don't sign in
 
@@ -83,15 +85,15 @@ most, else in the middle of the country's largest polygon. While it plays, only 
 countries reached so far are coloured. The play bar under the caption skips anywhere, with
 a notch per stop (up to 80) and the arrow keys going from stop to stop. Dragging the map pauses it; with reduced motion the
 vehicle jumps from stop to stop. Calm music plays along (`src/lib/ambient.ts`): made in the browser
-with Web Audio, so there is no file to load or license. It comes in eight moods
-(`src/lib/moods.ts`), each a recipe of chords, voices, chimes, drones, a pulse or wind, and its
+with Web Audio, with no file to load or license ([D9](docs/decisions.md#d9)). It comes in eight
+moods (`src/lib/moods.ts`), each a recipe of chords, voices, chimes, drones, a pulse or wind, and its
 reverb; every play picks one at random, and the name under the bar switches to another with a
 crossfade. Each mood's `gain` evens them out at about −24 dB RMS: measure again after changing
 one. It starts on the click that plays the journey, since browsers allow sound only
 then, pauses with it, and the speaker button turns it off for good on that device. On a phone, the top bar and the panel make way while the player is open, and the journey goes full
-screen where the browser lets a page do that (Android; an iPhone only allows it for videos). While it
-plays, the screen stays on (`KeepAwake`, Screen Wake Lock API); paused, finished or closed, it
-may sleep again.
+screen where the browser lets a page do that (Android; an iPhone only allows it for videos,
+[D11](docs/decisions.md#d11)). While it plays, the screen stays on (`KeepAwake`, Screen Wake
+Lock API); paused, finished or closed, it may sleep again.
 
 **Sharing the journey.** Under the play button, _Share the journey_ makes a link anyone can
 open without signing in (`/share/<token>`, `src/lib/server/shares.ts`): one with the dates
@@ -100,14 +102,12 @@ and one without per map, each working for 1, 7 or 30 days or until stopped
 deletes it, and sharing again makes a new link. The page shows only the journey: its stops
 (with places, to about 10 km) and the countries on it, lived or visited, never wishes, other
 marks or trips still ahead; shared without dates, the server leaves every day out of what it
-sends. It is answered `no-store` and `noindex`. There is no view-once link on purpose:
-messengers open a link to build its preview, which would use the one view up.
+sends. It is answered `no-store` and `noindex`. There is no view-once link ([D10](docs/decisions.md#d10)).
 
 `/import` (`?map=<id>` for a managed map) fills a map from photos or a Google Maps Timeline
 export, all **in the browser**: the files are never uploaded, only the stays picked on the
-review list go to `POST /api/stays`. There is no Google sign-in on purpose: since 2024 the
-Timeline lives on the phone with no API, and the Photos API neither lists a library nor keeps
-the GPS position. The pieces, in `src/lib/import/`:
+review list go to `POST /api/stays`. There is no Google sign-in ([D6](docs/decisions.md#d6)). The
+pieces, in `src/lib/import/`:
 
 - `photos.ts` reads the GPS position and time taken from each photo's EXIF (only the start of
   each file), `timeline.ts` the Timeline formats Google has used (Android's and iOS's on-device
@@ -116,19 +116,20 @@ the GPS position. The pieces, in `src/lib/import/`:
   country within ~20 km of a coast, since a beach often lies just outside a 1:50m shape
 - `propose.ts` turns each country's days into stays, bridging gaps (3 empty days for photos,
   1 for a timeline), flags stays already on the map and spots home (most days, at least two
-  months and a third of all), whose stays start unticked
+  months and a third of all), whose stays start unticked ([D7](docs/decisions.md#d7))
 - each stay keeps roughly where it was (`stay.lat`/`lon`), and each country where most points
   were (`visit.lat`/`lon`, sent for the ticked countries and home): the square of a tenth of a
   degree (about 10 km) most points fell in, rounded again on the server, so a map shows the
-  town, never the house. Stays imported before this have none; importing again fills in the
-  countries' places
+  town, never the house ([D8](docs/decisions.md#d8)). Stays imported before this have none;
+  importing again fills in the countries' places
 
 ## Data
 
 `data/travel.db`. A `map` belongs to the email Cloudflare Access signed in (one per person for
-now, created on the first visit); `visit` holds a status per map and country; `person` holds
-the name others see; `manager` who keeps a person without a login; `stay` the dates. Migrations are
-the `MIGRATIONS` list in `src/lib/server/db.ts`, tracked by `PRAGMA user_version`.
+now, created on the first visit, [D3](docs/decisions.md#d3)); `visit` holds a status per map and
+country; `person` holds the name others see; `manager` who keeps a person without a login;
+`stay` the dates. Migrations are the `MIGRATIONS` list in `src/lib/server/db.ts`, tracked by
+`PRAGMA user_version`.
 
 ## Access
 
