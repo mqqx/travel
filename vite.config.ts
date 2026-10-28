@@ -10,7 +10,26 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			// Scripts only from the app itself, SvelteKit's own inline start-up script by nonce
+			// (docs/decisions.md D12). Styles allow inline: MapLibre sets style attributes
+			csp: {
+				mode: 'auto',
+				directives: {
+					'default-src': ['self'],
+					'script-src': ['self'],
+					'style-src': ['self', 'unsafe-inline'],
+					'img-src': ['self', 'data:', 'blob:'],
+					'font-src': ['self'],
+					// The map's style, glyphs, sprites and tiles, and the satellite photo
+					'connect-src': ['self', 'https://tiles.openfreemap.org', 'https://tiles.maps.eox.at'],
+					'worker-src': ['self'],
+					'object-src': ['none'],
+					'base-uri': ['self'],
+					'form-action': ['self'],
+					'frame-ancestors': ['none']
+				}
+			}
 		})
 	],
 	test: {

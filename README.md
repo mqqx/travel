@@ -143,6 +143,10 @@ aren't set. `/healthz` and the shared journey (route `/share/[token]`, checked i
 shapes) hold nothing personal. The signed-in pages live in the `(app)` route group, whose
 layout reads who signed in; the shared journey sits outside it and never does.
 
+Every page carries a strict Content-Security-Policy (`csp` in `vite.config.ts`, [D12](docs/decisions.md#d12)):
+scripts only from the app, network requests only to it and the two tile hosts. A new outside
+host, like another map look, has to be added to `connect-src` there, or the map stays blank.
+
 For a shared link to open without signing in, a second Access application with a **Bypass**
 policy (include: Everyone) covers `travel.hmmr.dev/share`, `travel.hmmr.dev/_app` and
 `travel.hmmr.dev/countries.geojson`; a more specific path wins over the main application. A

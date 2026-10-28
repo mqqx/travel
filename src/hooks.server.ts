@@ -38,7 +38,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		const response = await resolve(event, { transformPageChunk: page(event.locals) });
 		response.headers.set('cache-control', 'private, no-store');
 		response.headers.set('x-robots-tag', 'noindex');
-		return response;
+		return secured(response);
 	}
 
 	if (verify) {
@@ -57,10 +57,20 @@ export const handle: Handle = async ({ event, resolve }) => {
 		error(403, de ? 'Anmeldung ist nicht eingerichtet' : 'Sign-in is not set up');
 	}
 
-	return resolve(event, { transformPageChunk: page(event.locals) });
+	return secured(await resolve(event, { transformPageChunk: page(event.locals) }));
 };
 
 const PUBLIC_ROUTE = '/share/[token]';
+
+/**
+ * The headers the CSP (vite.config.ts) leaves out. `same-origin` keeps the path out of the
+ * map tile requests: on a shared journey the path is the link's secret.
+ */
+function secured(response: Response) {
+	response.headers.set('x-content-type-options', 'nosniff');
+	response.headers.set('referrer-policy', 'same-origin');
+	return response;
+}
 
 /** Stamps the remembered look and the language onto <html>, so the first paint is right. */
 const page =

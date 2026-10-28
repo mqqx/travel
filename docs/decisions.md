@@ -32,6 +32,7 @@ The code is generic and so is this file: no real names, emails or places of real
 | [D9](#d9)   | The journey's music is made in the browser, not played from files     |            |
 | [D10](#d10) | A journey is shared by an expiring token link; no view-once link      |            |
 | [D11](#d11) | On an iPhone the journey stays inside the browser's bars              |            |
+| [D12](#d12) | A strict CSP and a locked-down container on top of Access             |            |
 
 ---
 
@@ -120,3 +121,26 @@ goes full screen. An iPhone allows full screen only for videos. Tried and revert
 `826e05e`): making the page one bar's height taller and scrolling it, so the browser folds its
 bars away. In Chrome on an iPhone that scrolled the player off the top while the bottom toolbar
 stayed, hiding the one thing that should stay visible.
+
+---
+
+## 2026-10-28 · Hardening
+
+### <a id="d12"></a>D12 — A strict CSP and a locked-down container on top of Access
+
+Cloudflare Access does the sign-in, and the app checks its token on every request, so login,
+throttling and sessions are not the app's to build. What Access can't stop is markup or a
+dependency running script in the page, or code that gets into the container. So:
+
+- **Content-Security-Policy** (`vite.config.ts`): scripts only from the app's own origin plus
+  SvelteKit's start-up script by nonce, the map's worker from the origin too; network requests
+  to the origin and the two tile hosts, OpenFreeMap and EOX ([D1](#d1)); no plugins, no framing,
+  `base-uri` and forms to the origin. Styles keep `'unsafe-inline'`: MapLibre sets style attributes.
+- **`nosniff` and `Referrer-Policy: same-origin`** from the hook. On a shared journey the path is
+  the link's secret ([D10](#d10)), and the page asks the tile hosts for every tile.
+- **The container** runs `read_only`, with every capability dropped and `no-new-privileges`: it
+  writes only `/data`.
+
+Checked by driving the production build in Chromium: all three looks, the journey with its music,
+the import, the people pages and a shared link, with no violation logged. A new outside host
+needs its place in `connect-src`, or the map stays blank.
