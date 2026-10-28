@@ -141,6 +141,7 @@ dependency running script in the page, or code that gets into the container. So:
 - **The container** runs `read_only`, with every capability dropped and `no-new-privileges`: it
   writes only `/data`.
 
-Checked by driving the production build in Chromium: all three looks, the journey with its music,
-the import, the people pages and a shared link, with no violation logged. A new outside host
+The Playwright suite (`npm run e2e`, run by every release) drives the production build through
+all three looks, the journey with its music, the import, the people pages and a shared link, and
+fails on any violation logged. A new outside host
 needs its place in `connect-src`, or the map stays blank.

@@ -159,9 +159,15 @@ npm install
 cp .env.example .env    # set DEV_USER; leave the CF_ACCESS_* lines out locally
 npm run dev
 npm test                # unit tests (vitest)
+npm run e2e             # browser tests against the production build (Playwright, needs internet)
 npm run check           # types
 npm run lint
 ```
+
+`npm run e2e` builds the app and runs it as on the host: behind a stand-in for Cloudflare
+Access (a throwaway signing key, `e2e/serve.ts`) and a proxy setting `x-forwarded-proto`. Any
+test whose page logs a CSP violation fails, so a new outside host or an inline script shows up
+before a release does; `ops/release.sh` runs them.
 
 Test data is synthetic. Never commit real names or emails; `data/` and `*.db` are ignored.
 

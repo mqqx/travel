@@ -28,3 +28,8 @@ vite.config.ts.timestamp-*
 *.db-*
 # Real configuration for the VPS, filled in locally and copied to /opt/travel
 travel.env
+
+# Playwright
+/test-results
+/playwright-report
+/e2e/.access-token

@@ -37,6 +37,9 @@ npm ci --silent
 npm run lint
 npm run check
 npm test
+# The browser tests: chiefly that the CSP still lets the map, the journey and a shared link work
+npx playwright install chromium
+npm run e2e
 
 echo "== image $IMAGE:$V"
 gh auth token | docker login ghcr.io -u mqqx --password-stdin >/dev/null
