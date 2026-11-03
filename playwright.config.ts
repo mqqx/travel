@@ -15,6 +15,8 @@ export default defineConfig({
 	workers: 1,
 	reporter: [['list']],
 	use: {
+		// Playwright turns the sandbox off by default; keep it on so a Chromium bug stays in the browser
+		chromiumSandbox: true,
 		baseURL: `http://localhost:${PORT}`,
 		locale: 'en-US',
 		trace: 'retain-on-failure'
