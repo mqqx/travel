@@ -1,13 +1,13 @@
 # Build stage on the machine's own platform: the output is plain JavaScript, so an
 # amd64 image built on an arm64 laptop only emulates the small runtime stage
-FROM --platform=$BUILDPLATFORM node:24.22.1-alpine AS build
+FROM --platform=$BUILDPLATFORM node:24.22.2-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 COPY . .
 RUN npm run build && npm prune --omit=dev
 
-FROM node:24.22.1-alpine
+FROM node:24.22.2-alpine
 WORKDIR /app
 ENV NODE_ENV=production \
     DATA_DIR=/data \
