@@ -24,6 +24,11 @@
 			"description": "Released and pinned by ops/release.sh, never by Renovate",
 			"matchPackageNames": ["ghcr.io/mqqx/**"],
 			"enabled": false
+		},
+		{
+			"description": "TypeScript 7 (the Go port) waits for the Svelte tooling: svelte-check accepts only ^5 || ^6 and @sveltejs/kit only ^6 as peer, typescript-eslint stops below 6.1. Drop once they accept ^7.",
+			"matchPackageNames": ["typescript"],
+			"allowedVersions": "<7"
 		}
 	]
 }
