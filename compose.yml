@@ -4,7 +4,7 @@ services:
     # Pinned deliberately: no :latest, so a pull can never move the deployment to a
     # different build. To deploy or roll back, change this tag and run
     # `docker compose pull && docker compose up -d`.
-    image: ghcr.io/mqqx/travel:0.14.2
+    image: ghcr.io/mqqx/travel:0.15.0
     container_name: travel
     restart: unless-stopped
     env_file: travel.env
