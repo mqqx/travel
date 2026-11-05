@@ -181,7 +181,8 @@ Host conventions (Traefik, Cloudflare Origin CA, memory limits) are in
 From this machine, no CI involved:
 
 ```bash
-ops/release.sh 0.1.0
+ops/release.sh 0.1.0             # checks, image, pin + tag, deploy to /opt/travel
+ops/release.sh 0.1.0 --dry-run   # checks and image build only, nothing pushed
 ```
 
 It runs lint, type check and tests, builds and pushes the amd64 image to
