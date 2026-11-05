@@ -5,6 +5,9 @@ WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 COPY . .
+# Stamped into the page by vite.config.ts; ops/release.sh passes them
+ARG APP_VERSION=dev
+ARG APP_REVISION=
 RUN npm run build && npm prune --omit=dev
 
 FROM node:26.13.0-alpine

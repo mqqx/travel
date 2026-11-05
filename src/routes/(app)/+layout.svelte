@@ -14,6 +14,8 @@
 	const current = $derived(
 		data.managed.find((m) => page.url.pathname === `/maps/${m.mapId}`)?.name ?? data.name
 	);
+	// Which release runs, as the menu's last line
+	const VERSION = [`Version ${__APP_VERSION__}`, __APP_REVISION__].filter(Boolean).join(' · ');
 	let menu = $state<HTMLDetailsElement>();
 	afterNavigate(() => menu?.removeAttribute('open'));
 </script>
@@ -42,6 +44,8 @@
 				<hr />
 				<a href="/people/new">{t.addPerson}</a>
 				<a href="/name" title={t.changeName}>{t.yourName}</a>
+				<hr />
+				<span class="version">{VERSION}</span>
 			</nav>
 		</details>
 	{/if}
@@ -109,6 +113,11 @@
 		margin: 0.3rem 0;
 		border: none;
 		border-top: 1px solid var(--line);
+	}
+	.version {
+		padding: 0.25rem 0.6rem 0.15rem;
+		font-size: 0.75rem;
+		color: var(--muted);
 	}
 	.user {
 		color: var(--muted);

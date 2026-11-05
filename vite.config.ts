@@ -3,6 +3,11 @@ import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
+	// The release stamps its version and commit into the build (ops/release.sh); a local build says "dev"
+	define: {
+		__APP_VERSION__: JSON.stringify(process.env.APP_VERSION || 'dev'),
+		__APP_REVISION__: JSON.stringify(process.env.APP_REVISION || '')
+	},
 	plugins: [
 		sveltekit({
 			compilerOptions: {

@@ -3,6 +3,11 @@
 import type { Locale } from '#lib/i18n.ts';
 
 declare global {
+	/** The released version (X.Y.Z), or "dev" outside a release build */
+	const __APP_VERSION__: string;
+	/** Short commit hash of the release, empty outside a release build */
+	const __APP_REVISION__: string;
+
 	namespace App {
 		interface Locals {
 			/** Email of the signed-in person, from Cloudflare Access; unset on the open /share pages */
