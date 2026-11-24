@@ -1,6 +1,6 @@
 # Build stage on the machine's own platform: the output is plain JavaScript, so an
 # amd64 image built on an arm64 laptop only emulates the small runtime stage
-FROM --platform=$BUILDPLATFORM node:26.13.0-alpine AS build
+FROM --platform=$BUILDPLATFORM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS build
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci
@@ -10,7 +10,7 @@ ARG APP_VERSION=dev
 ARG APP_REVISION=
 RUN npm run build && npm prune --omit=dev
 
-FROM node:26.13.0-alpine
+FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
 WORKDIR /app
 ENV NODE_ENV=production \
     DATA_DIR=/data \
