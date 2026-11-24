@@ -40,8 +40,10 @@
 							<button
 								class="remove secondary"
 								aria-label={t.stayDelete(formatStay(stay, locale))}
-								onclick={() => ondelete(stay.id)}>×</button
+								onclick={() => ondelete(stay.id)}
 							>
+								×
+							</button>
 						{/if}
 					</li>
 				{/each}
@@ -56,9 +58,9 @@
 					<label>{t.stayTo} <input type="date" bind:value={to} min={from} /></label>
 					<div class="actions">
 						<button>{t.stayAdd}</button>
-						<button type="button" class="secondary" onclick={() => (adding = false)}
-							>{t.nameCancel}</button
-						>
+						<button type="button" class="secondary" onclick={() => (adding = false)}>
+							{t.nameCancel}
+						</button>
 					</div>
 				</form>
 			{:else}

@@ -21,8 +21,10 @@
 		class="handle"
 		aria-expanded={!collapsed}
 		aria-label={collapsed ? t.showPanel : t.hidePanel}
-		onclick={() => (collapsed = !collapsed)}><span class="grip"></span></button
+		onclick={() => (collapsed = !collapsed)}
 	>
+		<span class="grip"></span>
+	</button>
 	{@render head()}
 	<div class="body">{@render children()}</div>
 </aside>

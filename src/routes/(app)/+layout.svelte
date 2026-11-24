@@ -31,15 +31,16 @@
 		<details class="menu" bind:this={menu}>
 			<summary class="name" title={t.switchMap}>{current}</summary>
 			<nav>
-				<a href="/" aria-current={page.url.pathname === '/' ? 'page' : undefined}
-					>{t.myMap} · {data.name}</a
-				>
+				<a href="/" aria-current={page.url.pathname === '/' ? 'page' : undefined}>
+					{t.myMap} · {data.name}
+				</a>
 				{#each data.managed as person (person.mapId)}
 					<a
 						href="/maps/{person.mapId}"
 						aria-current={page.url.pathname === `/maps/${person.mapId}` ? 'page' : undefined}
-						>{person.name}</a
 					>
+						{person.name}
+					</a>
 				{/each}
 				<hr />
 				<a href="/people/new">{t.addPerson}</a>

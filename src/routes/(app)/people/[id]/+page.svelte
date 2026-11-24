@@ -50,9 +50,9 @@
 		</fieldset>
 		<div class="actions">
 			<button>{t.nameSave}</button>
-			<a class="button secondary" href={data.person ? `/maps/${data.person.mapId}` : '/'}
-				>{t.nameCancel}</a
-			>
+			<a class="button secondary" href={data.person ? `/maps/${data.person.mapId}` : '/'}>
+				{t.nameCancel}
+			</a>
 		</div>
 	</form>
 </div>

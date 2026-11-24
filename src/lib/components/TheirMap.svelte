@@ -134,9 +134,9 @@
 
 	<div class="views" role="group" aria-label={t.viewGroup}>
 		{#each ['map', 'compare'] as const as option (option)}
-			<button class="secondary" aria-pressed={view === option} onclick={() => (view = option)}
-				>{t.view[option]}</button
-			>
+			<button class="secondary" aria-pressed={view === option} onclick={() => (view = option)}>
+				{t.view[option]}
+			</button>
 		{/each}
 	</div>
 
@@ -158,9 +158,9 @@
 		<section class="chosen">
 			<div class="title">
 				<h2>{chosen.name[locale]}</h2>
-				<button class="close secondary" onclick={() => (selected = null)} aria-label={t.close}
-					>×</button
-				>
+				<button class="close secondary" onclick={() => (selected = null)} aria-label={t.close}>
+					×
+				</button>
 			</div>
 			<dl>
 				<dt>{person}</dt>

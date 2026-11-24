@@ -237,9 +237,9 @@
 					</fieldset>
 				{/each}
 				<div class="actions">
-					<button onclick={save} disabled={saving || chosen.length === 0}
-						>{t.importSave(chosen.length)}</button
-					>
+					<button onclick={save} disabled={saving || chosen.length === 0}>
+						{t.importSave(chosen.length)}
+					</button>
 					<a class="button secondary" href={back}>{t.nameCancel}</a>
 				</div>
 			</section>

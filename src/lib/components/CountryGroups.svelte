@@ -32,9 +32,9 @@
 		<ul class="list" class:notes={group.notes}>
 			{#each named(group.ids, Boolean(group.notes)) as c (c.id)}
 				<li>
-					<button class="link" aria-current={c.id === selected} onclick={() => onshow(c.id)}
-						>{c.name[locale]}</button
-					>
+					<button class="link" aria-current={c.id === selected} onclick={() => onshow(c.id)}>
+						{c.name[locale]}
+					</button>
 					{#if group.notes?.[c.id]}
 						<span class="note">{group.notes[c.id]}</span>
 					{/if}

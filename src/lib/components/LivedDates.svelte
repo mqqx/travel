@@ -43,9 +43,9 @@
 				<label>{t.livedUntil} <input type="date" bind:value={until} min={from} /></label>
 				<div class="actions">
 					<button>{t.nameSave}</button>
-					<button type="button" class="secondary" onclick={() => (editing = false)}
-						>{t.nameCancel}</button
-					>
+					<button type="button" class="secondary" onclick={() => (editing = false)}>
+						{t.nameCancel}
+					</button>
 					{#if residence}
 						<button type="button" class="secondary" onclick={clear}>{t.livedClear}</button>
 					{/if}

@@ -79,22 +79,22 @@
 					aria-label={t.shareLink(dates)}
 					onfocus={(e) => e.currentTarget.select()}
 				/>
-				<span class="muted expiry"
-					>{link.expires ? t.shareUntil(formatExpiry(link.expires)) : t.shareKept}</span
-				>
+				<span class="muted expiry">
+					{link.expires ? t.shareUntil(formatExpiry(link.expires)) : t.shareKept}
+				</span>
 				<div class="actions">
-					<button class="secondary" onclick={() => copy(dates, link.token)}
-						>{copied === dates ? t.shareCopied : t.shareCopy}</button
-					>
-					<button class="secondary" disabled={busy} onclick={() => change(dates, 'DELETE')}
-						>{t.shareStop}</button
-					>
+					<button class="secondary" onclick={() => copy(dates, link.token)}>
+						{copied === dates ? t.shareCopied : t.shareCopy}
+					</button>
+					<button class="secondary" disabled={busy} onclick={() => change(dates, 'DELETE')}>
+						{t.shareStop}
+					</button>
 				</div>
 			{:else}
 				<div class="actions">
-					<button class="secondary" disabled={busy} onclick={() => change(dates, 'PUT')}
-						>{t.shareCreate}</button
-					>
+					<button class="secondary" disabled={busy} onclick={() => change(dates, 'PUT')}>
+						{t.shareCreate}
+					</button>
 				</div>
 			{/if}
 		</div>

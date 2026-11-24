@@ -249,9 +249,9 @@
 		<section class="chosen">
 			<div class="title">
 				<h2>{chosen.name[locale]}</h2>
-				<button class="close secondary" onclick={() => (selected = null)} aria-label={t.close}
-					>×</button
-				>
+				<button class="close secondary" onclick={() => (selected = null)} aria-label={t.close}>
+					×
+				</button>
 			</div>
 			<p class="muted">{t.continent[chosen.continent]}</p>
 			<div class="statuses" role="group" aria-label={t.statusGroup}>
