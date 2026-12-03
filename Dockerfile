@@ -11,6 +11,11 @@ ARG APP_REVISION=
 RUN npm run build && npm prune --omit=dev
 
 FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+# The node image lags behind Alpine's security fixes (openssl, busybox), so take them at
+# build time. APK_REFRESH changes daily (set by infra/bin/release) so this layer is never
+# served stale from cache
+ARG APK_REFRESH
+RUN apk upgrade --no-cache
 WORKDIR /app
 ENV NODE_ENV=production \
     DATA_DIR=/data \
