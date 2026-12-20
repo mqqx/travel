@@ -1,10 +1,10 @@
 # Joins the shared Traefik stack on the VPS (see ../infra/README.md, "How a service joins").
 services:
   travel:
-    # Pinned deliberately: no :latest, so a pull can never move the deployment to a
-    # different build. To deploy or roll back, change this tag and run
-    # `docker compose pull && docker compose up -d`.
-    image: ghcr.io/mqqx/travel:0.15.5
+    # No version here: a release is its tag, and ../infra/bin/release writes the version into the copy it
+    # sends to the host. Still no :latest, so a pull can never move the deployment to a different build.
+    # Roll back with `ops/release.sh <older version> --redeploy`.
+    image: ghcr.io/mqqx/travel:${VERSION:?set by ../infra/bin/release in the host's copy}
     container_name: travel
     restart: unless-stopped
     env_file: travel.env

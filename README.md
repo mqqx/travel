@@ -181,12 +181,13 @@ Host conventions (Traefik, Cloudflare Origin CA, memory limits) are in
 From this machine, no CI involved:
 
 ```bash
-ops/release.sh 0.1.0             # checks, image, pin + tag, deploy to /opt/travel
+ops/release.sh 0.1.0             # checks, image, tag, deploy to /opt/travel
+ops/release.sh 0.0.9 --redeploy  # roll back: deploy an existing release again, no build
 ops/release.sh 0.1.0 --dry-run   # checks and image build only, nothing pushed
 ```
 
 It runs lint, type check and tests, builds and pushes the amd64 image to
-`ghcr.io/mqqx/travel`, pins it in `compose.yml`, tags `v0.1.0`, copies `compose.yml`
+`ghcr.io/mqqx/travel`, tags `v0.1.0` (no commit pins the version), copies `compose.yml` with the version written in
 and `travel.env` to `/opt/travel` on the VPS, pulls and restarts the container and waits
 until it is healthy. `travel.env` is the real configuration: copy `.env.example`, fill
 it in and keep it local (gitignored).
