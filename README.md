@@ -10,7 +10,8 @@ the switch in the top bar overrides it and is remembered in a cookie (`pickLocal
 place names follow the language. SvelteKit 3 (Svelte 5) on Node 24, SQLite through the built-in
 `node:sqlite`, one container; the same setup as [rent](https://github.com/mqqx/rent).
 
-Why something is built the way it is, is in [docs/decisions.md](docs/decisions.md).
+Why something is built the way it is, is in [docs/decisions.md](docs/decisions.md);
+what is open is in [docs/roadmap.md](docs/roadmap.md).
 
 ## The map
 
