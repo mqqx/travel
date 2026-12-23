@@ -33,6 +33,8 @@ The code is generic and so is this file: no real names, emails or places of real
 | [D10](#d10) | A journey is shared by an expiring token link; no view-once link      |            |
 | [D11](#d11) | On an iPhone the journey stays inside the browser's bars              |            |
 | [D12](#d12) | A strict CSP and a locked-down container on top of Access             |            |
+| [D13](#d13) | The music is genres played by a sequencer, not moods                  |            |
+| [D14](#d14) | The journey lands in cities; an unknown place is the main city        |            |
 
 ---
 
@@ -145,3 +147,23 @@ The Playwright suite (`npm run e2e`, run by every release) drives the production
 all three looks, the journey with its music, the import, the people pages and a shared link, and
 fails on any violation logged. A new outside host
 needs its place in `connect-src`, or the map stays blank.
+
+---
+
+## 2026-12-23 · Cities, genres and space
+
+### <a id="d13"></a>D13 — The music is genres played by a sequencer, not moods
+
+The eight moods were all held chords with bells drifting over them, so they sounded alike. What
+tells music apart is rhythm, instruments and tempo, so each genre now has its own drums, bass line
+and tune, written as one character per step. Still made in the browser, for the reasons in
+[D9](#d9); the loudness target is now about −20 dB RMS.
+
+### <a id="d14"></a>D14 — The journey lands in cities; an unknown place is the main city
+
+A journey reads better as "Hanoi" than as a point in Vietnam. Places are only known to about 10 km
+([D8](#d8)), so a stop is named after the nearest city, with bigger ones winning over the village
+next to them, and suburbs left out of the data. A stay entered by hand has no place at all: it lands
+in the country's main city, which is the capital unless another city is at least twice as big. That
+is a guess and shows as one city among others. Rejected: Natural Earth's cities, which need no
+credit but are so few (58 in Germany) that a small town gets the name of one 60 km away.

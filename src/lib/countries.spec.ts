@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compare, COUNTRIES, findCountry, sortedCountries, summarize } from './countries';
+import { compare, COUNTRIES, findCountry, sortedCountries, summarize, flag } from './countries';
 
 describe('COUNTRIES', () => {
 	it('shouldKeyEveryCountryUniquely_whenBuiltFromNaturalEarth', () => {
@@ -69,5 +69,15 @@ describe('compare', () => {
 		);
 		expect(result.marks).toEqual({ JPN: 'theirs', PER: 'together' });
 		expect(result.askThem).toEqual(['JPN']);
+	});
+});
+
+describe('flag', () => {
+	it('shouldBeTheCountrysEmoji_whenItHasAnIsoCode', () => {
+		expect(['DEU', 'FRA', 'KOS'].map(flag)).toEqual(['🇩🇪', '🇫🇷', '🇽🇰']);
+	});
+
+	it('shouldBeEmpty_whenTheAreaHasNoCodeOfItsOwn', () => {
+		expect(flag('CYN')).toBe('');
 	});
 });

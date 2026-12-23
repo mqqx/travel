@@ -67,7 +67,10 @@ test('plays the journey with its music', async ({ page, context }) => {
 	await page.goto('/');
 	await tiles;
 	await page.getByRole('button', { name: 'Play the journey' }).click();
-	await expect(page.locator('.step')).toHaveText('2/2', { timeout: 30_000 });
+	// No place is known in Japan, so it lands in the main city
+	await expect(page.locator('.caption')).toContainText('🇵🇹 Lisbon, Portugal');
+	await expect(page.locator('.caption')).toContainText('🇯🇵 Tokyo, Japan', { timeout: 30_000 });
+	await expect(page.locator('.step')).toHaveText('2/2');
 });
 
 test('opens the people pages', async ({ page }) => {
@@ -88,5 +91,6 @@ test('shows a shared journey to someone without a sign-in', async ({ page, guest
 	await tiles;
 	await expect(guest.getByText("Tom Tester's journey")).toBeVisible();
 	await guest.getByRole('button', { name: 'Play the journey' }).click();
+	await expect(guest.locator('.caption')).toContainText('Tokyo', { timeout: 30_000 });
 	await expect(guest.locator('.step')).toHaveText('2/2', { timeout: 30_000 });
 });

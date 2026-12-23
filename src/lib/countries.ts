@@ -7,6 +7,8 @@ export type Continent =
 export interface Country {
 	/** Natural Earth's ADM0_A3, e.g. DEU */
 	id: string;
+	/** ISO 3166-1 alpha-2, e.g. DE; null for the few areas without one */
+	iso: string | null;
 	name: Record<Locale, string>;
 	continent: Continent;
 }
@@ -17,6 +19,12 @@ export const COUNTRIES = list as Country[];
 const BY_ID = new Map(COUNTRIES.map((c) => [c.id, c]));
 
 export const country = (id: string): Country | undefined => BY_ID.get(id);
+
+/** A country's flag as an emoji, which is its ISO code in regional indicator letters. */
+export const flag = (id: string): string =>
+	[...(country(id)?.iso ?? '')]
+		.map((letter) => String.fromCodePoint(0x1f1e6 + letter.charCodeAt(0) - 65))
+		.join('');
 
 /** The countries sorted by their name in a language. */
 export const sortedCountries = (locale: Locale): Country[] =>

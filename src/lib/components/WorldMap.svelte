@@ -2,13 +2,24 @@
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	// MapLibre finds its worker next to its own module, which Vite moves when it bundles it
 	import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+	import { loadCities, type Cities } from '#lib/cities.ts';
 	import StyleChoice from '#lib/components/StyleChoice.svelte';
 	import { centre, largestBox, neighbours, type Box, type Padding, type Point } from '#lib/geo.ts';
 	import { messages, type Locale } from '#lib/i18n.ts';
 	import type { Places } from '#lib/journey.ts';
+	import {
+		litCities,
+		NIGHT_COLOR,
+		nightPicture,
+		polarNight,
+		sunOver,
+		surroundWithSpace,
+		WORLD_CORNERS
+	} from '#lib/space.ts';
 	import type { MapStyle } from '#lib/styles.ts';
 	import type { FeatureCollection } from 'geojson';
 	import type {
+		GeoJSONSource,
 		GeoJSONSourceSpecification,
 		IControl,
 		Map as MapLibre,
@@ -69,6 +80,10 @@
 		'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0]
 	};
 	const SOURCE = 'countries';
+	const HOME = { center: [10, 35] as [number, number], zoom: 1.9 };
+	/** Where the opening flight starts: further out, over the Atlantic */
+	const FAR = { center: [-50, 12] as [number, number], zoom: 0.9 };
+	const OPENING_MS = 2600;
 
 	// svelte-ignore state_referenced_locally
 	let style = $state<MapStyle>(mapStyle);
@@ -78,6 +93,7 @@
 	let container: HTMLDivElement;
 	let map: MapLibre | undefined = $state();
 	let shapes: GeoJSONSourceSpecification['data'] | undefined;
+	let cities: Promise<Cities>;
 	// Where to fly to per country
 	const bounds = new Map<string, Box>();
 	// Where the journey lands per country; worked out on its first play
@@ -139,6 +155,9 @@
 		// Below the first label layer, so place names stay readable on top of the colours
 		const labels = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
 		const hover = ['boolean', ['feature-state', 'hover'], false];
+		const sun = sunOver(new Date());
+		// Below the marks: a country been to shines on the night side too
+		addNight(sun, labels);
 		map.addSource(SOURCE, { type: 'geojson', data: shapes, promoteId: 'id' });
 		map.addLayer(
 			{
@@ -153,6 +172,20 @@
 						photo ? ['case', hover, 0.75, 0.5] : ['case', hover, 0.85, 0.6],
 						['case', hover, 0.12, 0]
 					]
+				} as never
+			},
+			labels
+		);
+		map.addLayer(
+			{
+				id: 'country-glow',
+				type: 'line',
+				source: SOURCE,
+				paint: {
+					'line-color': fillColor(),
+					'line-width': ['interpolate', ['linear'], ['zoom'], 1, 6, 5, 14],
+					'line-blur': ['interpolate', ['linear'], ['zoom'], 1, 5, 5, 12],
+					'line-opacity': ['case', ['!=', status, ''], 0.7, 0]
 				} as never
 			},
 			labels
@@ -172,6 +205,7 @@
 				labels
 			);
 		}
+		addCityLights(sun, labels);
 		map.addLayer(
 			{
 				id: 'country-selected',
@@ -186,6 +220,88 @@
 			labels
 		);
 		styleVersion++;
+	}
+
+	/** The night side as it is right now; it fades on the way to a street. */
+	function addNight(sun: Point, before: string | undefined) {
+		if (!map) return;
+		map.addSource('night', {
+			type: 'canvas',
+			canvas: nightPicture(sun),
+			coordinates: WORLD_CORNERS,
+			animate: false
+		});
+		map.addLayer(
+			{
+				id: 'night',
+				type: 'raster',
+				source: 'night',
+				paint: {
+					'raster-opacity': ['interpolate', ['linear'], ['zoom'], 3.5, 1, 5.5, 0],
+					'raster-fade-duration': 0
+				}
+			},
+			before
+		);
+		map.addSource('polar-night', { type: 'geojson', data: polarNight(sun) });
+		map.addLayer(
+			{
+				id: 'polar-night',
+				type: 'fill',
+				source: 'polar-night',
+				paint: {
+					'fill-color': NIGHT_COLOR,
+					'fill-antialias': false,
+					'fill-opacity': ['interpolate', ['linear'], ['zoom'], 3.5, ['get', 'opacity'], 5.5, 0]
+				}
+			},
+			before
+		);
+	}
+
+	/** The cities of the night side, lit. */
+	function addCityLights(sun: Point, before: string | undefined) {
+		if (!map) return;
+		map.addSource('city-lights', {
+			type: 'geojson',
+			data: { type: 'FeatureCollection', features: [] },
+			attribution: '<a href="https://www.geonames.org" target="_blank">GeoNames</a>'
+		});
+		map.addLayer(
+			{
+				id: 'city-lights',
+				type: 'circle',
+				source: 'city-lights',
+				maxzoom: 6,
+				paint: {
+					'circle-color': '#ffcf7a',
+					'circle-blur': 0.9,
+					'circle-radius': [
+						'interpolate',
+						['linear'],
+						['zoom'],
+						0,
+						['+', 0.45, ['*', 0.6, ['get', 'size']]],
+						5,
+						['+', 1, ['*', 3.4, ['get', 'size']]]
+					],
+					'circle-opacity': [
+						'interpolate',
+						['linear'],
+						['zoom'],
+						3.5,
+						['*', ['get', 'glow'], ['min', 0.9, ['+', 0.3, ['get', 'size']]]],
+						5.5,
+						0
+					]
+				}
+			},
+			before
+		);
+		void cities.then((known) => {
+			const source = map?.getSource('city-lights') as GeoJSONSource | undefined;
+			source?.setData(litCities(known, sun));
+		});
 	}
 
 	function applyStyle() {
@@ -261,7 +377,8 @@
 	}
 
 	/** The map and where the countries are, for playing a journey; undefined until loaded. */
-	export function geography(): { map: MapLibre; places: Places; padding: Padding } | undefined {
+	export function geography():
+		{ map: MapLibre; places: Places; cities: Promise<Cities>; padding: Padding } | undefined {
 		if (!map || !shapes) return undefined;
 		if (!places) {
 			const collection = shapes as FeatureCollection;
@@ -272,11 +389,12 @@
 			}
 			places = { centres, neighbours: neighbours(collection) };
 		}
-		return { map, places, padding: padding() };
+		return { map, places, cities, padding: padding() };
 	}
 
 	onMount(() => {
 		let disposed = false;
+		cities = loadCities();
 		const media = matchMedia('(prefers-color-scheme: dark)');
 		const theme = new MutationObserver(applyStyle);
 
@@ -292,12 +410,12 @@
 			}
 
 			setWorkerUrl(workerUrl);
+			const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 			// Empty until applyStyle loads the person's style; the controls need one from the start
 			map = new Map({
 				container,
 				style: { version: 8, sources: {}, layers: [] },
-				center: [10, 35],
-				zoom: 1.9,
+				...(still ? HOME : FAR),
 				attributionControl: false
 			});
 			map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
@@ -310,7 +428,9 @@
 					.querySelector('.maplibregl-ctrl-attrib')
 					?.classList.remove('maplibregl-compact-show')
 			);
+			surroundWithSpace(map);
 			applyStyle();
+			if (!still) map.easeTo({ ...HOME, duration: OPENING_MS });
 
 			map.on('movestart', (e) => {
 				if (e.originalEvent) onmove?.();
@@ -365,6 +485,8 @@
 		void keys;
 		if (map?.getLayer('country-fill'))
 			map.setPaintProperty('country-fill', 'fill-color', fillColor() as never);
+		if (map?.getLayer('country-glow'))
+			map.setPaintProperty('country-glow', 'line-color', fillColor() as never);
 		if (map?.getLayer('country-outline'))
 			map.setPaintProperty('country-outline', 'line-color', fillColor() as never);
 	});
@@ -396,7 +518,7 @@
 	}}
 />
 
-<div class="map" class:space={style === 'satellite'} bind:this={container}></div>
+<div class="map" bind:this={container}></div>
 
 {#if picking}
 	<div class="picker card" style:top="{picker.top}px" style:right="{picker.right}px">
@@ -408,10 +530,41 @@
 	.map {
 		position: absolute;
 		inset: 0;
+		background:
+			radial-gradient(ellipse at 20% 15%, rgb(74 50 140 / 0.3) 0%, transparent 45%),
+			radial-gradient(ellipse at 85% 80%, rgb(20 90 130 / 0.28) 0%, transparent 50%), #04060f;
 	}
-	/* Around the photo globe: space instead of the page background */
-	.map.space {
-		background: radial-gradient(circle at 50% 50%, #16233d 0%, #070b16 70%);
+	.map :global(:is(.space-stars, .space-halo, .space-shade)) {
+		position: absolute;
+		top: 0;
+		left: 0;
+		pointer-events: none;
+	}
+	.map :global(.space-stars) {
+		width: 100%;
+		height: 100%;
+	}
+	.map :global(.space-halo) {
+		border-radius: 50%;
+		/* Behind the globe: its edge blends into blue instead of the black of space */
+		background: radial-gradient(circle, #0b1a3a 70%, #8fc4ff 100%);
+		box-shadow:
+			0 0 12px 2px rgb(170 215 255 / 0.75),
+			0 0 45px 10px rgb(80 160 255 / 0.5),
+			0 0 130px 35px rgb(50 110 255 / 0.28);
+	}
+	/* A lit ball: a sheen where the light falls, a blue rim, and the edge turning away */
+	.map :global(.space-shade) {
+		border-radius: 50%;
+		background:
+			radial-gradient(circle at 34% 26%, rgb(255 255 255 / 0.16) 0%, transparent 38%),
+			radial-gradient(
+				circle at 50% 50%,
+				transparent 62%,
+				rgb(4 10 35 / 0.28) 86%,
+				rgb(90 165 255 / 0.4) 98%,
+				rgb(170 215 255 / 0.55) 100%
+			);
 	}
 	.picker {
 		position: absolute;

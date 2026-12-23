@@ -36,6 +36,8 @@ const countries = source.features
 		if (!continent) throw new Error(`${p.ADM0_A3}: unknown continent ${p.CONTINENT}`);
 		return {
 			id: p.ADM0_A3,
+			// For the flag; the few disputed areas without a code of their own have none
+			iso: /^[A-Z]{2}$/.test(p.ISO_A2_EH) ? p.ISO_A2_EH : null,
 			name: { en: p.NAME_EN, de: p.NAME_DE },
 			continent,
 			geometry: { type: geometry.type, coordinates: roundCoords(geometry.coordinates) }
@@ -57,7 +59,7 @@ writeFileSync('static/countries.geojson', JSON.stringify(shapes));
 writeFileSync(
 	'src/lib/countries.json',
 	JSON.stringify(
-		countries.map(({ id, name, continent }) => ({ id, name, continent })),
+		countries.map(({ id, iso, name, continent }) => ({ id, iso, name, continent })),
 		null,
 		'\t'
 	) + '\n'

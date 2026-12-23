@@ -1,6 +1,7 @@
 [
 	{
 		"id": "ABW",
+		"iso": "AW",
 		"name": {
 			"en": "Aruba",
 			"de": "Aruba"
@@ -9,6 +10,7 @@
 	},
 	{
 		"id": "AFG",
+		"iso": "AF",
 		"name": {
 			"en": "Afghanistan",
 			"de": "Afghanistan"
@@ -17,6 +19,7 @@
 	},
 	{
 		"id": "AGO",
+		"iso": "AO",
 		"name": {
 			"en": "Angola",
 			"de": "Angola"
@@ -25,6 +28,7 @@
 	},
 	{
 		"id": "AIA",
+		"iso": "AI",
 		"name": {
 			"en": "Anguilla",
 			"de": "Anguilla"
@@ -33,6 +37,7 @@
 	},
 	{
 		"id": "ALB",
+		"iso": "AL",
 		"name": {
 			"en": "Albania",
 			"de": "Albanien"
@@ -41,6 +46,7 @@
 	},
 	{
 		"id": "ALD",
+		"iso": "AX",
 		"name": {
 			"en": "Åland",
 			"de": "Åland"
@@ -49,6 +55,7 @@
 	},
 	{
 		"id": "AND",
+		"iso": "AD",
 		"name": {
 			"en": "Andorra",
 			"de": "Andorra"
@@ -57,6 +64,7 @@
 	},
 	{
 		"id": "ARE",
+		"iso": "AE",
 		"name": {
 			"en": "United Arab Emirates",
 			"de": "Vereinigte Arabische Emirate"
@@ -65,6 +73,7 @@
 	},
 	{
 		"id": "ARG",
+		"iso": "AR",
 		"name": {
 			"en": "Argentina",
 			"de": "Argentinien"
@@ -73,6 +82,7 @@
 	},
 	{
 		"id": "ARM",
+		"iso": "AM",
 		"name": {
 			"en": "Armenia",
 			"de": "Armenien"
@@ -81,6 +91,7 @@
 	},
 	{
 		"id": "ASM",
+		"iso": "AS",
 		"name": {
 			"en": "American Samoa",
 			"de": "Amerikanisch-Samoa"
@@ -89,6 +100,7 @@
 	},
 	{
 		"id": "ATA",
+		"iso": "AQ",
 		"name": {
 			"en": "Antarctica",
 			"de": "Antarktika"
@@ -97,6 +109,7 @@
 	},
 	{
 		"id": "ATC",
+		"iso": "AU",
 		"name": {
 			"en": "Ashmore and Cartier Islands",
 			"de": "Ashmore- und Cartierinseln"
@@ -105,6 +118,7 @@
 	},
 	{
 		"id": "ATF",
+		"iso": "TF",
 		"name": {
 			"en": "French Southern and Antarctic Lands",
 			"de": "Französische Süd- und Antarktisgebiete"
@@ -113,6 +127,7 @@
 	},
 	{
 		"id": "ATG",
+		"iso": "AG",
 		"name": {
 			"en": "Antigua and Barbuda",
 			"de": "Antigua und Barbuda"
@@ -121,6 +136,7 @@
 	},
 	{
 		"id": "AUS",
+		"iso": "AU",
 		"name": {
 			"en": "Australia",
 			"de": "Australien"
@@ -129,6 +145,7 @@
 	},
 	{
 		"id": "AUT",
+		"iso": "AT",
 		"name": {
 			"en": "Austria",
 			"de": "Österreich"
@@ -137,6 +154,7 @@
 	},
 	{
 		"id": "AZE",
+		"iso": "AZ",
 		"name": {
 			"en": "Azerbaijan",
 			"de": "Aserbaidschan"
@@ -145,6 +163,7 @@
 	},
 	{
 		"id": "BDI",
+		"iso": "BI",
 		"name": {
 			"en": "Burundi",
 			"de": "Burundi"
@@ -153,6 +172,7 @@
 	},
 	{
 		"id": "BEL",
+		"iso": "BE",
 		"name": {
 			"en": "Belgium",
 			"de": "Belgien"
@@ -161,6 +181,7 @@
 	},
 	{
 		"id": "BEN",
+		"iso": "BJ",
 		"name": {
 			"en": "Benin",
 			"de": "Benin"
@@ -169,6 +190,7 @@
 	},
 	{
 		"id": "BFA",
+		"iso": "BF",
 		"name": {
 			"en": "Burkina Faso",
 			"de": "Burkina Faso"
@@ -177,6 +199,7 @@
 	},
 	{
 		"id": "BGD",
+		"iso": "BD",
 		"name": {
 			"en": "Bangladesh",
 			"de": "Bangladesch"
@@ -185,6 +208,7 @@
 	},
 	{
 		"id": "BGR",
+		"iso": "BG",
 		"name": {
 			"en": "Bulgaria",
 			"de": "Bulgarien"
@@ -193,6 +217,7 @@
 	},
 	{
 		"id": "BHR",
+		"iso": "BH",
 		"name": {
 			"en": "Bahrain",
 			"de": "Bahrain"
@@ -201,6 +226,7 @@
 	},
 	{
 		"id": "BHS",
+		"iso": "BS",
 		"name": {
 			"en": "The Bahamas",
 			"de": "Bahamas"
@@ -209,6 +235,7 @@
 	},
 	{
 		"id": "BIH",
+		"iso": "BA",
 		"name": {
 			"en": "Bosnia and Herzegovina",
 			"de": "Bosnien und Herzegowina"
@@ -217,6 +244,7 @@
 	},
 	{
 		"id": "BLM",
+		"iso": "BL",
 		"name": {
 			"en": "Saint Barthélemy",
 			"de": "Saint-Barthélemy"
@@ -225,6 +253,7 @@
 	},
 	{
 		"id": "BLR",
+		"iso": "BY",
 		"name": {
 			"en": "Belarus",
 			"de": "Belarus"
@@ -233,6 +262,7 @@
 	},
 	{
 		"id": "BLZ",
+		"iso": "BZ",
 		"name": {
 			"en": "Belize",
 			"de": "Belize"
@@ -241,6 +271,7 @@
 	},
 	{
 		"id": "BMU",
+		"iso": "BM",
 		"name": {
 			"en": "Bermuda",
 			"de": "Bermuda"
@@ -249,6 +280,7 @@
 	},
 	{
 		"id": "BOL",
+		"iso": "BO",
 		"name": {
 			"en": "Bolivia",
 			"de": "Bolivien"
@@ -257,6 +289,7 @@
 	},
 	{
 		"id": "BRA",
+		"iso": "BR",
 		"name": {
 			"en": "Brazil",
 			"de": "Brasilien"
@@ -265,6 +298,7 @@
 	},
 	{
 		"id": "BRB",
+		"iso": "BB",
 		"name": {
 			"en": "Barbados",
 			"de": "Barbados"
@@ -273,6 +307,7 @@
 	},
 	{
 		"id": "BRN",
+		"iso": "BN",
 		"name": {
 			"en": "Brunei",
 			"de": "Brunei"
@@ -281,6 +316,7 @@
 	},
 	{
 		"id": "BTN",
+		"iso": "BT",
 		"name": {
 			"en": "Bhutan",
 			"de": "Bhutan"
@@ -289,6 +325,7 @@
 	},
 	{
 		"id": "BWA",
+		"iso": "BW",
 		"name": {
 			"en": "Botswana",
 			"de": "Botswana"
@@ -297,6 +334,7 @@
 	},
 	{
 		"id": "CAF",
+		"iso": "CF",
 		"name": {
 			"en": "Central African Republic",
 			"de": "Zentralafrikanische Republik"
@@ -305,6 +343,7 @@
 	},
 	{
 		"id": "CAN",
+		"iso": "CA",
 		"name": {
 			"en": "Canada",
 			"de": "Kanada"
@@ -313,6 +352,7 @@
 	},
 	{
 		"id": "CHE",
+		"iso": "CH",
 		"name": {
 			"en": "Switzerland",
 			"de": "Schweiz"
@@ -321,6 +361,7 @@
 	},
 	{
 		"id": "CHL",
+		"iso": "CL",
 		"name": {
 			"en": "Chile",
 			"de": "Chile"
@@ -329,6 +370,7 @@
 	},
 	{
 		"id": "CHN",
+		"iso": "CN",
 		"name": {
 			"en": "People's Republic of China",
 			"de": "Volksrepublik China"
@@ -337,6 +379,7 @@
 	},
 	{
 		"id": "CIV",
+		"iso": "CI",
 		"name": {
 			"en": "Ivory Coast",
 			"de": "Elfenbeinküste"
@@ -345,6 +388,7 @@
 	},
 	{
 		"id": "CMR",
+		"iso": "CM",
 		"name": {
 			"en": "Cameroon",
 			"de": "Kamerun"
@@ -353,6 +397,7 @@
 	},
 	{
 		"id": "COD",
+		"iso": "CD",
 		"name": {
 			"en": "Democratic Republic of the Congo",
 			"de": "Demokratische Republik Kongo"
@@ -361,6 +406,7 @@
 	},
 	{
 		"id": "COG",
+		"iso": "CG",
 		"name": {
 			"en": "Republic of the Congo",
 			"de": "Republik Kongo"
@@ -369,6 +415,7 @@
 	},
 	{
 		"id": "COK",
+		"iso": "CK",
 		"name": {
 			"en": "Cook Islands",
 			"de": "Cookinseln"
@@ -377,6 +424,7 @@
 	},
 	{
 		"id": "COL",
+		"iso": "CO",
 		"name": {
 			"en": "Colombia",
 			"de": "Kolumbien"
@@ -385,6 +433,7 @@
 	},
 	{
 		"id": "COM",
+		"iso": "KM",
 		"name": {
 			"en": "Comoros",
 			"de": "Komoren"
@@ -393,6 +442,7 @@
 	},
 	{
 		"id": "CPV",
+		"iso": "CV",
 		"name": {
 			"en": "Cape Verde",
 			"de": "Kap Verde"
@@ -401,6 +451,7 @@
 	},
 	{
 		"id": "CRI",
+		"iso": "CR",
 		"name": {
 			"en": "Costa Rica",
 			"de": "Costa Rica"
@@ -409,6 +460,7 @@
 	},
 	{
 		"id": "CUB",
+		"iso": "CU",
 		"name": {
 			"en": "Cuba",
 			"de": "Kuba"
@@ -417,6 +469,7 @@
 	},
 	{
 		"id": "CUW",
+		"iso": "CW",
 		"name": {
 			"en": "Curaçao",
 			"de": "Curaçao"
@@ -425,6 +478,7 @@
 	},
 	{
 		"id": "CYM",
+		"iso": "KY",
 		"name": {
 			"en": "Cayman Islands",
 			"de": "Cayman Islands"
@@ -433,6 +487,7 @@
 	},
 	{
 		"id": "CYN",
+		"iso": null,
 		"name": {
 			"en": "Turkish Republic of Northern Cyprus",
 			"de": "Türkische Republik Nordzypern"
@@ -441,6 +496,7 @@
 	},
 	{
 		"id": "CYP",
+		"iso": "CY",
 		"name": {
 			"en": "Cyprus",
 			"de": "Republik Zypern"
@@ -449,6 +505,7 @@
 	},
 	{
 		"id": "CZE",
+		"iso": "CZ",
 		"name": {
 			"en": "Czech Republic",
 			"de": "Tschechien"
@@ -457,6 +514,7 @@
 	},
 	{
 		"id": "DEU",
+		"iso": "DE",
 		"name": {
 			"en": "Germany",
 			"de": "Deutschland"
@@ -465,6 +523,7 @@
 	},
 	{
 		"id": "DJI",
+		"iso": "DJ",
 		"name": {
 			"en": "Djibouti",
 			"de": "Dschibuti"
@@ -473,6 +532,7 @@
 	},
 	{
 		"id": "DMA",
+		"iso": "DM",
 		"name": {
 			"en": "Dominica",
 			"de": "Dominica"
@@ -481,6 +541,7 @@
 	},
 	{
 		"id": "DNK",
+		"iso": "DK",
 		"name": {
 			"en": "Denmark",
 			"de": "Dänemark"
@@ -489,6 +550,7 @@
 	},
 	{
 		"id": "DOM",
+		"iso": "DO",
 		"name": {
 			"en": "Dominican Republic",
 			"de": "Dominikanische Republik"
@@ -497,6 +559,7 @@
 	},
 	{
 		"id": "DZA",
+		"iso": "DZ",
 		"name": {
 			"en": "Algeria",
 			"de": "Algerien"
@@ -505,6 +568,7 @@
 	},
 	{
 		"id": "ECU",
+		"iso": "EC",
 		"name": {
 			"en": "Ecuador",
 			"de": "Ecuador"
@@ -513,6 +577,7 @@
 	},
 	{
 		"id": "EGY",
+		"iso": "EG",
 		"name": {
 			"en": "Egypt",
 			"de": "Ägypten"
@@ -521,6 +586,7 @@
 	},
 	{
 		"id": "ERI",
+		"iso": "ER",
 		"name": {
 			"en": "Eritrea",
 			"de": "Eritrea"
@@ -529,6 +595,7 @@
 	},
 	{
 		"id": "ESP",
+		"iso": "ES",
 		"name": {
 			"en": "Spain",
 			"de": "Spanien"
@@ -537,6 +604,7 @@
 	},
 	{
 		"id": "EST",
+		"iso": "EE",
 		"name": {
 			"en": "Estonia",
 			"de": "Estland"
@@ -545,6 +613,7 @@
 	},
 	{
 		"id": "ETH",
+		"iso": "ET",
 		"name": {
 			"en": "Ethiopia",
 			"de": "Äthiopien"
@@ -553,6 +622,7 @@
 	},
 	{
 		"id": "FIN",
+		"iso": "FI",
 		"name": {
 			"en": "Finland",
 			"de": "Finnland"
@@ -561,6 +631,7 @@
 	},
 	{
 		"id": "FJI",
+		"iso": "FJ",
 		"name": {
 			"en": "Fiji",
 			"de": "Fidschi"
@@ -569,6 +640,7 @@
 	},
 	{
 		"id": "FLK",
+		"iso": "FK",
 		"name": {
 			"en": "Falkland Islands",
 			"de": "Falklandinseln"
@@ -577,6 +649,7 @@
 	},
 	{
 		"id": "FRA",
+		"iso": "FR",
 		"name": {
 			"en": "France",
 			"de": "Frankreich"
@@ -585,6 +658,7 @@
 	},
 	{
 		"id": "FRO",
+		"iso": "FO",
 		"name": {
 			"en": "Faroe Islands",
 			"de": "Färöer"
@@ -593,6 +667,7 @@
 	},
 	{
 		"id": "FSM",
+		"iso": "FM",
 		"name": {
 			"en": "Federated States of Micronesia",
 			"de": "Föderierte Staaten von Mikronesien"
@@ -601,6 +676,7 @@
 	},
 	{
 		"id": "GAB",
+		"iso": "GA",
 		"name": {
 			"en": "Gabon",
 			"de": "Gabun"
@@ -609,6 +685,7 @@
 	},
 	{
 		"id": "GBR",
+		"iso": "GB",
 		"name": {
 			"en": "United Kingdom",
 			"de": "Vereinigtes Königreich"
@@ -617,6 +694,7 @@
 	},
 	{
 		"id": "GEO",
+		"iso": "GE",
 		"name": {
 			"en": "Georgia",
 			"de": "Georgien"
@@ -625,6 +703,7 @@
 	},
 	{
 		"id": "GGY",
+		"iso": "GG",
 		"name": {
 			"en": "Guernsey",
 			"de": "Guernsey"
@@ -633,6 +712,7 @@
 	},
 	{
 		"id": "GHA",
+		"iso": "GH",
 		"name": {
 			"en": "Ghana",
 			"de": "Ghana"
@@ -641,6 +721,7 @@
 	},
 	{
 		"id": "GIN",
+		"iso": "GN",
 		"name": {
 			"en": "Guinea",
 			"de": "Guinea"
@@ -649,6 +730,7 @@
 	},
 	{
 		"id": "GMB",
+		"iso": "GM",
 		"name": {
 			"en": "The Gambia",
 			"de": "Gambia"
@@ -657,6 +739,7 @@
 	},
 	{
 		"id": "GNB",
+		"iso": "GW",
 		"name": {
 			"en": "Guinea-Bissau",
 			"de": "Guinea-Bissau"
@@ -665,6 +748,7 @@
 	},
 	{
 		"id": "GNQ",
+		"iso": "GQ",
 		"name": {
 			"en": "Equatorial Guinea",
 			"de": "Äquatorialguinea"
@@ -673,6 +757,7 @@
 	},
 	{
 		"id": "GRC",
+		"iso": "GR",
 		"name": {
 			"en": "Greece",
 			"de": "Griechenland"
@@ -681,6 +766,7 @@
 	},
 	{
 		"id": "GRD",
+		"iso": "GD",
 		"name": {
 			"en": "Grenada",
 			"de": "Grenada"
@@ -689,6 +775,7 @@
 	},
 	{
 		"id": "GRL",
+		"iso": "GL",
 		"name": {
 			"en": "Greenland",
 			"de": "Grönland"
@@ -697,6 +784,7 @@
 	},
 	{
 		"id": "GTM",
+		"iso": "GT",
 		"name": {
 			"en": "Guatemala",
 			"de": "Guatemala"
@@ -705,6 +793,7 @@
 	},
 	{
 		"id": "GUM",
+		"iso": "GU",
 		"name": {
 			"en": "Guam",
 			"de": "Guam"
@@ -713,6 +802,7 @@
 	},
 	{
 		"id": "GUY",
+		"iso": "GY",
 		"name": {
 			"en": "Guyana",
 			"de": "Guyana"
@@ -721,6 +811,7 @@
 	},
 	{
 		"id": "HKG",
+		"iso": "HK",
 		"name": {
 			"en": "Hong Kong",
 			"de": "Hongkong"
@@ -729,6 +820,7 @@
 	},
 	{
 		"id": "HMD",
+		"iso": "HM",
 		"name": {
 			"en": "Heard Island and McDonald Islands",
 			"de": "Heard und McDonaldinseln"
@@ -737,6 +829,7 @@
 	},
 	{
 		"id": "HND",
+		"iso": "HN",
 		"name": {
 			"en": "Honduras",
 			"de": "Honduras"
@@ -745,6 +838,7 @@
 	},
 	{
 		"id": "HRV",
+		"iso": "HR",
 		"name": {
 			"en": "Croatia",
 			"de": "Kroatien"
@@ -753,6 +847,7 @@
 	},
 	{
 		"id": "HTI",
+		"iso": "HT",
 		"name": {
 			"en": "Haiti",
 			"de": "Haiti"
@@ -761,6 +856,7 @@
 	},
 	{
 		"id": "HUN",
+		"iso": "HU",
 		"name": {
 			"en": "Hungary",
 			"de": "Ungarn"
@@ -769,6 +865,7 @@
 	},
 	{
 		"id": "IDN",
+		"iso": "ID",
 		"name": {
 			"en": "Indonesia",
 			"de": "Indonesien"
@@ -777,6 +874,7 @@
 	},
 	{
 		"id": "IMN",
+		"iso": "IM",
 		"name": {
 			"en": "Isle of Man",
 			"de": "Isle of Man"
@@ -785,6 +883,7 @@
 	},
 	{
 		"id": "IND",
+		"iso": "IN",
 		"name": {
 			"en": "India",
 			"de": "Indien"
@@ -793,6 +892,7 @@
 	},
 	{
 		"id": "IOA",
+		"iso": "AU",
 		"name": {
 			"en": "Australian Indian Ocean Territories",
 			"de": "Australische Territorien im Indischen Ozean"
@@ -801,6 +901,7 @@
 	},
 	{
 		"id": "IOT",
+		"iso": "IO",
 		"name": {
 			"en": "British Indian Ocean Territory",
 			"de": "Britisches Territorium im Indischen Ozean"
@@ -809,6 +910,7 @@
 	},
 	{
 		"id": "IRL",
+		"iso": "IE",
 		"name": {
 			"en": "Ireland",
 			"de": "Irland"
@@ -817,6 +919,7 @@
 	},
 	{
 		"id": "IRN",
+		"iso": "IR",
 		"name": {
 			"en": "Iran",
 			"de": "Iran"
@@ -825,6 +928,7 @@
 	},
 	{
 		"id": "IRQ",
+		"iso": "IQ",
 		"name": {
 			"en": "Iraq",
 			"de": "Irak"
@@ -833,6 +937,7 @@
 	},
 	{
 		"id": "ISL",
+		"iso": "IS",
 		"name": {
 			"en": "Iceland",
 			"de": "Island"
@@ -841,6 +946,7 @@
 	},
 	{
 		"id": "ISR",
+		"iso": "IL",
 		"name": {
 			"en": "Israel",
 			"de": "Israel"
@@ -849,6 +955,7 @@
 	},
 	{
 		"id": "ITA",
+		"iso": "IT",
 		"name": {
 			"en": "Italy",
 			"de": "Italien"
@@ -857,6 +964,7 @@
 	},
 	{
 		"id": "JAM",
+		"iso": "JM",
 		"name": {
 			"en": "Jamaica",
 			"de": "Jamaika"
@@ -865,6 +973,7 @@
 	},
 	{
 		"id": "JEY",
+		"iso": "JE",
 		"name": {
 			"en": "Jersey",
 			"de": "Jersey"
@@ -873,6 +982,7 @@
 	},
 	{
 		"id": "JOR",
+		"iso": "JO",
 		"name": {
 			"en": "Jordan",
 			"de": "Jordanien"
@@ -881,6 +991,7 @@
 	},
 	{
 		"id": "JPN",
+		"iso": "JP",
 		"name": {
 			"en": "Japan",
 			"de": "Japan"
@@ -889,6 +1000,7 @@
 	},
 	{
 		"id": "KAS",
+		"iso": null,
 		"name": {
 			"en": "Siachen Glacier",
 			"de": "Siachen-Gletscher"
@@ -897,6 +1009,7 @@
 	},
 	{
 		"id": "KAZ",
+		"iso": "KZ",
 		"name": {
 			"en": "Kazakhstan",
 			"de": "Kasachstan"
@@ -905,6 +1018,7 @@
 	},
 	{
 		"id": "KEN",
+		"iso": "KE",
 		"name": {
 			"en": "Kenya",
 			"de": "Kenia"
@@ -913,6 +1027,7 @@
 	},
 	{
 		"id": "KGZ",
+		"iso": "KG",
 		"name": {
 			"en": "Kyrgyzstan",
 			"de": "Kirgisistan"
@@ -921,6 +1036,7 @@
 	},
 	{
 		"id": "KHM",
+		"iso": "KH",
 		"name": {
 			"en": "Cambodia",
 			"de": "Kambodscha"
@@ -929,6 +1045,7 @@
 	},
 	{
 		"id": "KIR",
+		"iso": "KI",
 		"name": {
 			"en": "Kiribati",
 			"de": "Kiribati"
@@ -937,6 +1054,7 @@
 	},
 	{
 		"id": "KNA",
+		"iso": "KN",
 		"name": {
 			"en": "Saint Kitts and Nevis",
 			"de": "St. Kitts und Nevis"
@@ -945,6 +1063,7 @@
 	},
 	{
 		"id": "KOR",
+		"iso": "KR",
 		"name": {
 			"en": "South Korea",
 			"de": "Südkorea"
@@ -953,6 +1072,7 @@
 	},
 	{
 		"id": "KOS",
+		"iso": "XK",
 		"name": {
 			"en": "Kosovo",
 			"de": "Kosovo"
@@ -961,6 +1081,7 @@
 	},
 	{
 		"id": "KWT",
+		"iso": "KW",
 		"name": {
 			"en": "Kuwait",
 			"de": "Kuwait"
@@ -969,6 +1090,7 @@
 	},
 	{
 		"id": "LAO",
+		"iso": "LA",
 		"name": {
 			"en": "Laos",
 			"de": "Laos"
@@ -977,6 +1099,7 @@
 	},
 	{
 		"id": "LBN",
+		"iso": "LB",
 		"name": {
 			"en": "Lebanon",
 			"de": "Libanon"
@@ -985,6 +1108,7 @@
 	},
 	{
 		"id": "LBR",
+		"iso": "LR",
 		"name": {
 			"en": "Liberia",
 			"de": "Liberia"
@@ -993,6 +1117,7 @@
 	},
 	{
 		"id": "LBY",
+		"iso": "LY",
 		"name": {
 			"en": "Libya",
 			"de": "Libyen"
@@ -1001,6 +1126,7 @@
 	},
 	{
 		"id": "LCA",
+		"iso": "LC",
 		"name": {
 			"en": "Saint Lucia",
 			"de": "St. Lucia"
@@ -1009,6 +1135,7 @@
 	},
 	{
 		"id": "LIE",
+		"iso": "LI",
 		"name": {
 			"en": "Liechtenstein",
 			"de": "Liechtenstein"
@@ -1017,6 +1144,7 @@
 	},
 	{
 		"id": "LKA",
+		"iso": "LK",
 		"name": {
 			"en": "Sri Lanka",
 			"de": "Sri Lanka"
@@ -1025,6 +1153,7 @@
 	},
 	{
 		"id": "LSO",
+		"iso": "LS",
 		"name": {
 			"en": "Lesotho",
 			"de": "Lesotho"
@@ -1033,6 +1162,7 @@
 	},
 	{
 		"id": "LTU",
+		"iso": "LT",
 		"name": {
 			"en": "Lithuania",
 			"de": "Litauen"
@@ -1041,6 +1171,7 @@
 	},
 	{
 		"id": "LUX",
+		"iso": "LU",
 		"name": {
 			"en": "Luxembourg",
 			"de": "Luxemburg"
@@ -1049,6 +1180,7 @@
 	},
 	{
 		"id": "LVA",
+		"iso": "LV",
 		"name": {
 			"en": "Latvia",
 			"de": "Lettland"
@@ -1057,6 +1189,7 @@
 	},
 	{
 		"id": "MAC",
+		"iso": "MO",
 		"name": {
 			"en": "Macau",
 			"de": "Macau"
@@ -1065,6 +1198,7 @@
 	},
 	{
 		"id": "MAF",
+		"iso": "MF",
 		"name": {
 			"en": "Saint Martin",
 			"de": "Saint-Martin"
@@ -1073,6 +1207,7 @@
 	},
 	{
 		"id": "MAR",
+		"iso": "MA",
 		"name": {
 			"en": "Morocco",
 			"de": "Marokko"
@@ -1081,6 +1216,7 @@
 	},
 	{
 		"id": "MCO",
+		"iso": "MC",
 		"name": {
 			"en": "Monaco",
 			"de": "Monaco"
@@ -1089,6 +1225,7 @@
 	},
 	{
 		"id": "MDA",
+		"iso": "MD",
 		"name": {
 			"en": "Moldova",
 			"de": "Republik Moldau"
@@ -1097,6 +1234,7 @@
 	},
 	{
 		"id": "MDG",
+		"iso": "MG",
 		"name": {
 			"en": "Madagascar",
 			"de": "Madagaskar"
@@ -1105,6 +1243,7 @@
 	},
 	{
 		"id": "MDV",
+		"iso": "MV",
 		"name": {
 			"en": "Maldives",
 			"de": "Malediven"
@@ -1113,6 +1252,7 @@
 	},
 	{
 		"id": "MEX",
+		"iso": "MX",
 		"name": {
 			"en": "Mexico",
 			"de": "Mexiko"
@@ -1121,6 +1261,7 @@
 	},
 	{
 		"id": "MHL",
+		"iso": "MH",
 		"name": {
 			"en": "Marshall Islands",
 			"de": "Marshallinseln"
@@ -1129,6 +1270,7 @@
 	},
 	{
 		"id": "MKD",
+		"iso": "MK",
 		"name": {
 			"en": "North Macedonia",
 			"de": "Nordmazedonien"
@@ -1137,6 +1279,7 @@
 	},
 	{
 		"id": "MLI",
+		"iso": "ML",
 		"name": {
 			"en": "Mali",
 			"de": "Mali"
@@ -1145,6 +1288,7 @@
 	},
 	{
 		"id": "MLT",
+		"iso": "MT",
 		"name": {
 			"en": "Malta",
 			"de": "Malta"
@@ -1153,6 +1297,7 @@
 	},
 	{
 		"id": "MMR",
+		"iso": "MM",
 		"name": {
 			"en": "Myanmar",
 			"de": "Myanmar"
@@ -1161,6 +1306,7 @@
 	},
 	{
 		"id": "MNE",
+		"iso": "ME",
 		"name": {
 			"en": "Montenegro",
 			"de": "Montenegro"
@@ -1169,6 +1315,7 @@
 	},
 	{
 		"id": "MNG",
+		"iso": "MN",
 		"name": {
 			"en": "Mongolia",
 			"de": "Mongolei"
@@ -1177,6 +1324,7 @@
 	},
 	{
 		"id": "MNP",
+		"iso": "MP",
 		"name": {
 			"en": "Northern Mariana Islands",
 			"de": "Nördliche Marianen"
@@ -1185,6 +1333,7 @@
 	},
 	{
 		"id": "MOZ",
+		"iso": "MZ",
 		"name": {
 			"en": "Mozambique",
 			"de": "Mosambik"
@@ -1193,6 +1342,7 @@
 	},
 	{
 		"id": "MRT",
+		"iso": "MR",
 		"name": {
 			"en": "Mauritania",
 			"de": "Mauretanien"
@@ -1201,6 +1351,7 @@
 	},
 	{
 		"id": "MSR",
+		"iso": "MS",
 		"name": {
 			"en": "Montserrat",
 			"de": "Montserrat"
@@ -1209,6 +1360,7 @@
 	},
 	{
 		"id": "MUS",
+		"iso": "MU",
 		"name": {
 			"en": "Mauritius",
 			"de": "Mauritius"
@@ -1217,6 +1369,7 @@
 	},
 	{
 		"id": "MWI",
+		"iso": "MW",
 		"name": {
 			"en": "Malawi",
 			"de": "Malawi"
@@ -1225,6 +1378,7 @@
 	},
 	{
 		"id": "MYS",
+		"iso": "MY",
 		"name": {
 			"en": "Malaysia",
 			"de": "Malaysia"
@@ -1233,6 +1387,7 @@
 	},
 	{
 		"id": "NAM",
+		"iso": "NA",
 		"name": {
 			"en": "Namibia",
 			"de": "Namibia"
@@ -1241,6 +1396,7 @@
 	},
 	{
 		"id": "NCL",
+		"iso": "NC",
 		"name": {
 			"en": "New Caledonia",
 			"de": "Neukaledonien"
@@ -1249,6 +1405,7 @@
 	},
 	{
 		"id": "NER",
+		"iso": "NE",
 		"name": {
 			"en": "Niger",
 			"de": "Niger"
@@ -1257,6 +1414,7 @@
 	},
 	{
 		"id": "NFK",
+		"iso": "NF",
 		"name": {
 			"en": "Norfolk Island",
 			"de": "Norfolkinsel"
@@ -1265,6 +1423,7 @@
 	},
 	{
 		"id": "NGA",
+		"iso": "NG",
 		"name": {
 			"en": "Nigeria",
 			"de": "Nigeria"
@@ -1273,6 +1432,7 @@
 	},
 	{
 		"id": "NIC",
+		"iso": "NI",
 		"name": {
 			"en": "Nicaragua",
 			"de": "Nicaragua"
@@ -1281,6 +1441,7 @@
 	},
 	{
 		"id": "NIU",
+		"iso": "NU",
 		"name": {
 			"en": "Niue",
 			"de": "Niue"
@@ -1289,6 +1450,7 @@
 	},
 	{
 		"id": "NLD",
+		"iso": "NL",
 		"name": {
 			"en": "Netherlands",
 			"de": "Niederlande"
@@ -1297,6 +1459,7 @@
 	},
 	{
 		"id": "NOR",
+		"iso": "NO",
 		"name": {
 			"en": "Norway",
 			"de": "Norwegen"
@@ -1305,6 +1468,7 @@
 	},
 	{
 		"id": "NPL",
+		"iso": "NP",
 		"name": {
 			"en": "Nepal",
 			"de": "Nepal"
@@ -1313,6 +1477,7 @@
 	},
 	{
 		"id": "NRU",
+		"iso": "NR",
 		"name": {
 			"en": "Nauru",
 			"de": "Nauru"
@@ -1321,6 +1486,7 @@
 	},
 	{
 		"id": "NZL",
+		"iso": "NZ",
 		"name": {
 			"en": "New Zealand",
 			"de": "Neuseeland"
@@ -1329,6 +1495,7 @@
 	},
 	{
 		"id": "OMN",
+		"iso": "OM",
 		"name": {
 			"en": "Oman",
 			"de": "Oman"
@@ -1337,6 +1504,7 @@
 	},
 	{
 		"id": "PAK",
+		"iso": "PK",
 		"name": {
 			"en": "Pakistan",
 			"de": "Pakistan"
@@ -1345,6 +1513,7 @@
 	},
 	{
 		"id": "PAN",
+		"iso": "PA",
 		"name": {
 			"en": "Panama",
 			"de": "Panama"
@@ -1353,6 +1522,7 @@
 	},
 	{
 		"id": "PCN",
+		"iso": "PN",
 		"name": {
 			"en": "Pitcairn Islands",
 			"de": "Pitcairninseln"
@@ -1361,6 +1531,7 @@
 	},
 	{
 		"id": "PER",
+		"iso": "PE",
 		"name": {
 			"en": "Peru",
 			"de": "Peru"
@@ -1369,6 +1540,7 @@
 	},
 	{
 		"id": "PHL",
+		"iso": "PH",
 		"name": {
 			"en": "Philippines",
 			"de": "Philippinen"
@@ -1377,6 +1549,7 @@
 	},
 	{
 		"id": "PLW",
+		"iso": "PW",
 		"name": {
 			"en": "Palau",
 			"de": "Palau"
@@ -1385,6 +1558,7 @@
 	},
 	{
 		"id": "PNG",
+		"iso": "PG",
 		"name": {
 			"en": "Papua New Guinea",
 			"de": "Papua-Neuguinea"
@@ -1393,6 +1567,7 @@
 	},
 	{
 		"id": "POL",
+		"iso": "PL",
 		"name": {
 			"en": "Poland",
 			"de": "Polen"
@@ -1401,6 +1576,7 @@
 	},
 	{
 		"id": "PRI",
+		"iso": "PR",
 		"name": {
 			"en": "Puerto Rico",
 			"de": "Puerto Rico"
@@ -1409,6 +1585,7 @@
 	},
 	{
 		"id": "PRK",
+		"iso": "KP",
 		"name": {
 			"en": "North Korea",
 			"de": "Nordkorea"
@@ -1417,6 +1594,7 @@
 	},
 	{
 		"id": "PRT",
+		"iso": "PT",
 		"name": {
 			"en": "Portugal",
 			"de": "Portugal"
@@ -1425,6 +1603,7 @@
 	},
 	{
 		"id": "PRY",
+		"iso": "PY",
 		"name": {
 			"en": "Paraguay",
 			"de": "Paraguay"
@@ -1433,6 +1612,7 @@
 	},
 	{
 		"id": "PSX",
+		"iso": "PS",
 		"name": {
 			"en": "Palestine",
 			"de": "Palästina"
@@ -1441,6 +1621,7 @@
 	},
 	{
 		"id": "PYF",
+		"iso": "PF",
 		"name": {
 			"en": "French Polynesia",
 			"de": "Französisch-Polynesien"
@@ -1449,6 +1630,7 @@
 	},
 	{
 		"id": "QAT",
+		"iso": "QA",
 		"name": {
 			"en": "Qatar",
 			"de": "Katar"
@@ -1457,6 +1639,7 @@
 	},
 	{
 		"id": "ROU",
+		"iso": "RO",
 		"name": {
 			"en": "Romania",
 			"de": "Rumänien"
@@ -1465,6 +1648,7 @@
 	},
 	{
 		"id": "RUS",
+		"iso": "RU",
 		"name": {
 			"en": "Russia",
 			"de": "Russland"
@@ -1473,6 +1657,7 @@
 	},
 	{
 		"id": "RWA",
+		"iso": "RW",
 		"name": {
 			"en": "Rwanda",
 			"de": "Ruanda"
@@ -1481,6 +1666,7 @@
 	},
 	{
 		"id": "SAH",
+		"iso": "EH",
 		"name": {
 			"en": "Western Sahara",
 			"de": "Westsahara"
@@ -1489,6 +1675,7 @@
 	},
 	{
 		"id": "SAU",
+		"iso": "SA",
 		"name": {
 			"en": "Saudi Arabia",
 			"de": "Saudi-Arabien"
@@ -1497,6 +1684,7 @@
 	},
 	{
 		"id": "SDN",
+		"iso": "SD",
 		"name": {
 			"en": "Sudan",
 			"de": "Sudan"
@@ -1505,6 +1693,7 @@
 	},
 	{
 		"id": "SDS",
+		"iso": "SS",
 		"name": {
 			"en": "South Sudan",
 			"de": "Südsudan"
@@ -1513,6 +1702,7 @@
 	},
 	{
 		"id": "SEN",
+		"iso": "SN",
 		"name": {
 			"en": "Senegal",
 			"de": "Senegal"
@@ -1521,6 +1711,7 @@
 	},
 	{
 		"id": "SGP",
+		"iso": "SG",
 		"name": {
 			"en": "Singapore",
 			"de": "Singapur"
@@ -1529,6 +1720,7 @@
 	},
 	{
 		"id": "SGS",
+		"iso": "GS",
 		"name": {
 			"en": "South Georgia and the South Sandwich Islands",
 			"de": "Südgeorgien und die Südlichen Sandwichinseln"
@@ -1537,6 +1729,7 @@
 	},
 	{
 		"id": "SHN",
+		"iso": "SH",
 		"name": {
 			"en": "Saint Helena",
 			"de": "St. Helena"
@@ -1545,6 +1738,7 @@
 	},
 	{
 		"id": "SLB",
+		"iso": "SB",
 		"name": {
 			"en": "Solomon Islands",
 			"de": "Salomonen"
@@ -1553,6 +1747,7 @@
 	},
 	{
 		"id": "SLE",
+		"iso": "SL",
 		"name": {
 			"en": "Sierra Leone",
 			"de": "Sierra Leone"
@@ -1561,6 +1756,7 @@
 	},
 	{
 		"id": "SLV",
+		"iso": "SV",
 		"name": {
 			"en": "El Salvador",
 			"de": "El Salvador"
@@ -1569,6 +1765,7 @@
 	},
 	{
 		"id": "SMR",
+		"iso": "SM",
 		"name": {
 			"en": "San Marino",
 			"de": "San Marino"
@@ -1577,6 +1774,7 @@
 	},
 	{
 		"id": "SOL",
+		"iso": null,
 		"name": {
 			"en": "Somaliland",
 			"de": "Somaliland"
@@ -1585,6 +1783,7 @@
 	},
 	{
 		"id": "SOM",
+		"iso": "SO",
 		"name": {
 			"en": "Somalia",
 			"de": "Somalia"
@@ -1593,6 +1792,7 @@
 	},
 	{
 		"id": "SPM",
+		"iso": "PM",
 		"name": {
 			"en": "Saint Pierre and Miquelon",
 			"de": "Saint-Pierre und Miquelon"
@@ -1601,6 +1801,7 @@
 	},
 	{
 		"id": "SRB",
+		"iso": "RS",
 		"name": {
 			"en": "Serbia",
 			"de": "Serbien"
@@ -1609,6 +1810,7 @@
 	},
 	{
 		"id": "STP",
+		"iso": "ST",
 		"name": {
 			"en": "São Tomé and Príncipe",
 			"de": "São Tomé und Príncipe"
@@ -1617,6 +1819,7 @@
 	},
 	{
 		"id": "SUR",
+		"iso": "SR",
 		"name": {
 			"en": "Suriname",
 			"de": "Suriname"
@@ -1625,6 +1828,7 @@
 	},
 	{
 		"id": "SVK",
+		"iso": "SK",
 		"name": {
 			"en": "Slovakia",
 			"de": "Slowakei"
@@ -1633,6 +1837,7 @@
 	},
 	{
 		"id": "SVN",
+		"iso": "SI",
 		"name": {
 			"en": "Slovenia",
 			"de": "Slowenien"
@@ -1641,6 +1846,7 @@
 	},
 	{
 		"id": "SWE",
+		"iso": "SE",
 		"name": {
 			"en": "Sweden",
 			"de": "Schweden"
@@ -1649,6 +1855,7 @@
 	},
 	{
 		"id": "SWZ",
+		"iso": "SZ",
 		"name": {
 			"en": "Eswatini",
 			"de": "Eswatini"
@@ -1657,6 +1864,7 @@
 	},
 	{
 		"id": "SXM",
+		"iso": "SX",
 		"name": {
 			"en": "Sint Maarten",
 			"de": "Sint Maarten"
@@ -1665,6 +1873,7 @@
 	},
 	{
 		"id": "SYC",
+		"iso": "SC",
 		"name": {
 			"en": "Seychelles",
 			"de": "Seychellen"
@@ -1673,6 +1882,7 @@
 	},
 	{
 		"id": "SYR",
+		"iso": "SY",
 		"name": {
 			"en": "Syria",
 			"de": "Syrien"
@@ -1681,6 +1891,7 @@
 	},
 	{
 		"id": "TCA",
+		"iso": "TC",
 		"name": {
 			"en": "Turks and Caicos Islands",
 			"de": "Turks- und Caicosinseln"
@@ -1689,6 +1900,7 @@
 	},
 	{
 		"id": "TCD",
+		"iso": "TD",
 		"name": {
 			"en": "Chad",
 			"de": "Tschad"
@@ -1697,6 +1909,7 @@
 	},
 	{
 		"id": "TGO",
+		"iso": "TG",
 		"name": {
 			"en": "Togo",
 			"de": "Togo"
@@ -1705,6 +1918,7 @@
 	},
 	{
 		"id": "THA",
+		"iso": "TH",
 		"name": {
 			"en": "Thailand",
 			"de": "Thailand"
@@ -1713,6 +1927,7 @@
 	},
 	{
 		"id": "TJK",
+		"iso": "TJ",
 		"name": {
 			"en": "Tajikistan",
 			"de": "Tadschikistan"
@@ -1721,6 +1936,7 @@
 	},
 	{
 		"id": "TKM",
+		"iso": "TM",
 		"name": {
 			"en": "Turkmenistan",
 			"de": "Turkmenistan"
@@ -1729,6 +1945,7 @@
 	},
 	{
 		"id": "TLS",
+		"iso": "TL",
 		"name": {
 			"en": "East Timor",
 			"de": "Osttimor"
@@ -1737,6 +1954,7 @@
 	},
 	{
 		"id": "TON",
+		"iso": "TO",
 		"name": {
 			"en": "Tonga",
 			"de": "Tonga"
@@ -1745,6 +1963,7 @@
 	},
 	{
 		"id": "TTO",
+		"iso": "TT",
 		"name": {
 			"en": "Trinidad and Tobago",
 			"de": "Trinidad und Tobago"
@@ -1753,6 +1972,7 @@
 	},
 	{
 		"id": "TUN",
+		"iso": "TN",
 		"name": {
 			"en": "Tunisia",
 			"de": "Tunesien"
@@ -1761,6 +1981,7 @@
 	},
 	{
 		"id": "TUR",
+		"iso": "TR",
 		"name": {
 			"en": "Turkey",
 			"de": "Türkei"
@@ -1769,6 +1990,7 @@
 	},
 	{
 		"id": "TUV",
+		"iso": "TV",
 		"name": {
 			"en": "Tuvalu",
 			"de": "Tuvalu"
@@ -1777,6 +1999,7 @@
 	},
 	{
 		"id": "TWN",
+		"iso": "TW",
 		"name": {
 			"en": "Taiwan",
 			"de": "Republik China"
@@ -1785,6 +2008,7 @@
 	},
 	{
 		"id": "TZA",
+		"iso": "TZ",
 		"name": {
 			"en": "Tanzania",
 			"de": "Tansania"
@@ -1793,6 +2017,7 @@
 	},
 	{
 		"id": "UGA",
+		"iso": "UG",
 		"name": {
 			"en": "Uganda",
 			"de": "Uganda"
@@ -1801,6 +2026,7 @@
 	},
 	{
 		"id": "UKR",
+		"iso": "UA",
 		"name": {
 			"en": "Ukraine",
 			"de": "Ukraine"
@@ -1809,6 +2035,7 @@
 	},
 	{
 		"id": "URY",
+		"iso": "UY",
 		"name": {
 			"en": "Uruguay",
 			"de": "Uruguay"
@@ -1817,6 +2044,7 @@
 	},
 	{
 		"id": "USA",
+		"iso": "US",
 		"name": {
 			"en": "United States of America",
 			"de": "Vereinigte Staaten"
@@ -1825,6 +2053,7 @@
 	},
 	{
 		"id": "UZB",
+		"iso": "UZ",
 		"name": {
 			"en": "Uzbekistan",
 			"de": "Usbekistan"
@@ -1833,6 +2062,7 @@
 	},
 	{
 		"id": "VAT",
+		"iso": "VA",
 		"name": {
 			"en": "Vatican City",
 			"de": "Vatikanstadt"
@@ -1841,6 +2071,7 @@
 	},
 	{
 		"id": "VCT",
+		"iso": "VC",
 		"name": {
 			"en": "Saint Vincent and the Grenadines",
 			"de": "St. Vincent und die Grenadinen"
@@ -1849,6 +2080,7 @@
 	},
 	{
 		"id": "VEN",
+		"iso": "VE",
 		"name": {
 			"en": "Venezuela",
 			"de": "Venezuela"
@@ -1857,6 +2089,7 @@
 	},
 	{
 		"id": "VGB",
+		"iso": "VG",
 		"name": {
 			"en": "British Virgin Islands",
 			"de": "Britische Jungferninseln"
@@ -1865,6 +2098,7 @@
 	},
 	{
 		"id": "VIR",
+		"iso": "VI",
 		"name": {
 			"en": "United States Virgin Islands",
 			"de": "Amerikanische Jungferninseln"
@@ -1873,6 +2107,7 @@
 	},
 	{
 		"id": "VNM",
+		"iso": "VN",
 		"name": {
 			"en": "Vietnam",
 			"de": "Vietnam"
@@ -1881,6 +2116,7 @@
 	},
 	{
 		"id": "VUT",
+		"iso": "VU",
 		"name": {
 			"en": "Vanuatu",
 			"de": "Vanuatu"
@@ -1889,6 +2125,7 @@
 	},
 	{
 		"id": "WLF",
+		"iso": "WF",
 		"name": {
 			"en": "Wallis and Futuna",
 			"de": "Wallis und Futuna"
@@ -1897,6 +2134,7 @@
 	},
 	{
 		"id": "WSM",
+		"iso": "WS",
 		"name": {
 			"en": "Samoa",
 			"de": "Samoa"
@@ -1905,6 +2143,7 @@
 	},
 	{
 		"id": "YEM",
+		"iso": "YE",
 		"name": {
 			"en": "Yemen",
 			"de": "Jemen"
@@ -1913,6 +2152,7 @@
 	},
 	{
 		"id": "ZAF",
+		"iso": "ZA",
 		"name": {
 			"en": "South Africa",
 			"de": "Südafrika"
@@ -1921,6 +2161,7 @@
 	},
 	{
 		"id": "ZMB",
+		"iso": "ZM",
 		"name": {
 			"en": "Zambia",
 			"de": "Sambia"
@@ -1929,6 +2170,7 @@
 	},
 	{
 		"id": "ZWE",
+		"iso": "ZW",
 		"name": {
 			"en": "Zimbabwe",
 			"de": "Simbabwe"

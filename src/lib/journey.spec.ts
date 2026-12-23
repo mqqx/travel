@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { greatCircle } from './geo';
-import { along, legs, pathUpTo, stops, type Places } from './journey';
+import { along, inCities, legs, pathUpTo, stops, type Places } from './journey';
+import type { Cities } from './cities';
 
 const TODAY = '2026-10-26';
 
@@ -94,6 +95,64 @@ describe('stops', () => {
 		);
 		expect(route).toEqual([{ country: 'FRA', day: '2019-07-20' }]);
 	});
+
+	it('shouldGoFromPlaceToPlace_whenTwoStaysAreInDifferentPartsOfACountry', () => {
+		const saigon = { lat: 10.8, lon: 106.7 };
+		const hanoi = { lat: 21, lon: 105.8 };
+		const route = stops(
+			[
+				{ country: 'VNM', from: '2019-07-20', to: '2019-07-24', place: saigon },
+				{ country: 'VNM', from: '2019-07-25', to: '2019-07-31', place: hanoi }
+			],
+			{},
+			TODAY
+		);
+		expect(route.map((s) => s.place)).toEqual([saigon, hanoi]);
+	});
+
+	it('shouldNotInventAMove_whenOneOfTwoPlacesInACountryIsUnknown', () => {
+		const hanoi = { lat: 21, lon: 105.8 };
+		const known = { country: 'VNM', from: '2019-07-25', to: '2019-07-31', place: hanoi };
+		const unknown = { country: 'VNM', from: '2019-07-20', to: '2019-07-24' };
+		const later = { country: 'VNM', from: '2019-08-20', to: '2019-08-24' };
+		expect(stops([unknown, known, later], {}, TODAY)).toEqual([
+			{ country: 'VNM', day: '2019-07-20', place: hanoi }
+		]);
+	});
+});
+
+describe('inCities', () => {
+	const cities: Cities = {
+		DEU: [
+			['Berlin', 0, 52.52, 13.41, 3_600_000],
+			['Munich', 'München', 48.14, 11.58, 1_500_000]
+		],
+		AUT: [['Vienna', 'Wien', 48.21, 16.37, 1_700_000]]
+	};
+
+	it('shouldLandInTheNearestCity_whenThePlaceIsKnown', () => {
+		const [stop] = inCities([{ country: 'DEU', place: { lat: 48.1, lon: 11.6 } }], cities);
+		expect(stop.city).toEqual({ name: { en: 'Munich', de: 'München' }, at: [11.58, 48.14] });
+	});
+
+	it('shouldLandInTheMainCity_whenThePlaceIsUnknown', () => {
+		const [stop] = inCities([{ country: 'DEU' }], cities);
+		expect(stop.city?.name).toEqual({ en: 'Berlin', de: 'Berlin' });
+	});
+
+	it('shouldNameNoCity_whenNoneIsNear', () => {
+		const route = [{ country: 'DEU', place: { lat: 50.9, lon: 6.9 } }, { country: 'ATA' }];
+		expect(inCities(route, cities).map((s) => s.city)).toEqual([undefined, undefined]);
+	});
+
+	it('shouldStayPut_whenTwoStopsAreInTheSameCity', () => {
+		const route = [
+			{ country: 'AUT', place: { lat: 48.1, lon: 16.6 } },
+			{ country: 'AUT', place: { lat: 48.4, lon: 16.2 } },
+			{ country: 'DEU' }
+		];
+		expect(inCities(route, cities).map((s) => s.city?.name.en)).toEqual(['Vienna', 'Berlin']);
+	});
 });
 
 describe('legs', () => {
@@ -124,6 +183,24 @@ describe('legs', () => {
 		expect(leg.path[0]).toEqual([10.4, 51.1]);
 		expect(leg.path.at(-1)![0]).toBeCloseTo(5.4);
 		expect(leg.path.at(-1)![1]).toBeCloseTo(43.3);
+	});
+
+	it('shouldLandInTheCity_whenItIsKnown', () => {
+		const city = { name: { en: 'Paris', de: 'Paris' }, at: [2.35, 48.86] as [number, number] };
+		const [leg] = legs([at('DEU'), { ...at('FRA'), city }], places);
+		expect(leg.path.at(-1)![0]).toBeCloseTo(2.35);
+		expect(leg.path.at(-1)![1]).toBeCloseTo(48.86);
+	});
+
+	it('shouldDriveShortWaysAndFlyLongOnes_whenStayingInACountry', () => {
+		const berlin = { ...at('DEU'), place: { lat: 52.5, lon: 13.4 } };
+		const leipzig = { ...at('DEU'), place: { lat: 51.3, lon: 12.4 } };
+		const freiburg = { ...at('DEU'), place: { lat: 48, lon: 7.8 } };
+		expect(legs([berlin, leipzig, berlin, freiburg], places).map((l) => l.mode)).toEqual([
+			'car',
+			'car',
+			'plane'
+		]);
 	});
 
 	it('shouldBendFurther_whenTheSameHopIsTakenAgain', () => {

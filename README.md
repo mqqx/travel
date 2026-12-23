@@ -23,7 +23,11 @@ Why something is built the way it is, is in [docs/decisions.md](docs/decisions.m
   (`liberty`), and _Satellite_: the [EOxCloudless](https://cloudless.eox.at) 2024 photo of the
   Earth, free for non-commercial use with its credit, under the borders and place names of
   `liberty`. The previews are `static/styles/*.jpg`, screenshots of the app with dummy data.
-  The credits start folded behind the ⓘ; the globe has MapLibre's atmosphere glow.
+  The credits start folded behind the ⓘ.
+- **Space** around the globe (`src/lib/space.ts`): stars that turn with it, the atmosphere's halo and
+  the shading of a ball are plain elements around MapLibre's canvas, sized to the globe on every
+  move (`silhouette`). The night side is where it is night right now, with its cities lit; marked
+  countries keep their full colour there. All of it fades out on the way to the street map.
 - **Countries** are Natural Earth's 1:50m admin-0 shapes (public domain, 242 of them), keyed by
   `ADM0_A3` ([D2](docs/decisions.md#d2)).
   `npm run countries` builds `static/countries.geojson` (the shapes the map colours) and
@@ -31,6 +35,10 @@ Why something is built the way it is, is in [docs/decisions.md](docs/decisions.m
   Both are committed; rerun it only to move to another Natural Earth release.
 - A country's status is saved with `PUT /api/visits/<code>` and `{ "status": "visited" | "lived" | "wish" | null }`.
   The page shows the change at once and takes it back if saving fails.
+
+- **Cities** (`src/lib/cities.json`, `npm run cities`) are GeoNames' places with more than 15,000
+  people (CC BY 4.0, credited on the map), without the suburbs of much bigger ones; German names
+  come from Natural Earth. They name the journey's stops and light the night side ([D14](docs/decisions.md#d14)).
 
 The MapLibre worker URL is set explicitly (`setWorkerUrl`): MapLibre looks for its worker next to
 its own module, and Vite moves that module both in `vite dev` and in the build.
@@ -76,20 +84,23 @@ panel lists lived countries in that order, with their dates.
 _Play the journey_ flies through the stays and homes in order (`stops` in `src/lib/journey.ts`):
 a stay inside a home's dates is a trip from there, so the journey goes back home after it,
 unless the next trip starts the day after. Nothing still ahead is played. Each hop is a car
-when the two countries share a border and lie at most 1,500 km apart, a plane otherwise,
+when the two countries share a border and lie at most 1,500 km apart, or within a country up to
+500 km, a plane otherwise,
 along the great circle bowed out to its right (`legs`): there and back take different lines,
 and a hop taken again bows out further. Neighbours are the countries whose shapes share
 corners (`neighbours` in `src/lib/geo.ts`), worked out in the browser on the first play. A
-hop lands where the stay was if an import knew, else where in the country the person was
-most, else in the middle of the country's largest polygon. While it plays, only the
+hop lands in a city, named with its country's flag (`inCities`): the one the stay was in if an import
+knew the place, else the one in the country the person was most, else the country's main city
+([D14](docs/decisions.md#d14)). Two stays in a row in one country are two stops when both places
+are known and apart. While it plays, only the
 countries reached so far are coloured. The play bar under the caption skips anywhere, with
 a notch per stop (up to 80) and the arrow keys going from stop to stop. Dragging the map pauses it; with reduced motion the
-vehicle jumps from stop to stop. Calm music plays along (`src/lib/ambient.ts`): made in the browser
-with Web Audio, with no file to load or license ([D9](docs/decisions.md#d9)). It comes in eight
-moods (`src/lib/moods.ts`), each a recipe of chords, voices, chimes, drones, a pulse or wind, and its
-reverb; every play picks one at random, and the name under the bar switches to another with a
-crossfade. Each mood's `gain` evens them out at about −24 dB RMS: measure again after changing
-one. It starts on the click that plays the journey, since browsers allow sound only
+vehicle jumps from stop to stop. Music plays along (`src/lib/music.ts`): made in the browser
+with Web Audio, with no file to load or license ([D9](docs/decisions.md#d9)). It comes in ten
+genres (`src/lib/genres.ts`, [D13](docs/decisions.md#d13)), each a recipe of chords, a tempo and
+parts written step by step for the instruments in `src/lib/instruments.ts`; every play picks one at
+random, and the name under the bar switches to another with a crossfade. Each genre's `gain` evens
+them out at about −20 dB RMS once every part has come in: measure again after changing one. It starts on the click that plays the journey, since browsers allow sound only
 then, pauses with it, and the speaker button turns it off for good on that device. On a phone, the top bar and the panel make way while the player is open, and the journey goes full
 screen where the browser lets a page do that (Android; an iPhone only allows it for videos,
 [D11](docs/decisions.md#d11)). While it plays, the screen stays on (`KeepAwake`, Screen Wake

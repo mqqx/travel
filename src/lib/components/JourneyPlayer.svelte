@@ -1,12 +1,14 @@
 <script lang="ts">
-	import { Ambient } from '#lib/ambient.ts';
 	import { KeepAwake } from '#lib/awake.ts';
-	import { country, type Visits } from '#lib/countries.ts';
+	import type { Cities } from '#lib/cities.ts';
+	import { country, flag, type Visits } from '#lib/countries.ts';
 	import { bearing, type Padding, type Point } from '#lib/geo.ts';
 	import { messages, type Locale } from '#lib/i18n.ts';
-	import { pickMood, type MoodId } from '#lib/moods.ts';
+	import { pickGenre, type GenreId } from '#lib/genres.ts';
+	import { Music } from '#lib/music.ts';
 	import {
 		along,
+		inCities,
 		legs,
 		pathUpTo,
 		type Leg,
@@ -20,10 +22,11 @@
 	import { onDestroy } from 'svelte';
 
 	interface Props {
-		/** The countries in the order they were reached */
+		/** Where the journey goes, in order */
 		route: Stop[];
 		/** The map to play on, from `WorldMap.geography` */
-		geography: () => { map: MapLibre; places: Places; padding: Padding } | undefined;
+		geography: () =>
+			{ map: MapLibre; places: Places; cities: Promise<Cities>; padding: Padding } | undefined;
 		/** Each country's mark, to colour it once the journey has got there */
 		marks: Visits;
 		locale: Locale;
@@ -38,7 +41,14 @@
 	const t = $derived(messages[locale]);
 
 	const SOURCE = 'journey';
-	const LAYERS = ['journey-casing', 'journey-car', 'journey-plane'];
+	const LAYERS = [
+		'journey-glow',
+		'journey-casing',
+		'journey-car',
+		'journey-plane',
+		'journey-city-glow',
+		'journey-city'
+	];
 	const SPEEDS = [1, 2, 4];
 	const DWELL_MS = 900;
 	const INTRO_MS = 1500;
@@ -60,10 +70,10 @@
 	let speed = $state(1);
 	/** Music while it plays; turning it off is remembered on this device */
 	let music = $state(true);
-	const ambient = new Ambient();
+	const band = new Music();
 	const awake = new KeepAwake();
-	/** The mood the music is in: a new one each time the journey plays */
-	let moodId = $state<MoodId>('drift');
+	/** The genre the music is in: a new one each time the journey plays */
+	let genreId = $state<GenreId>('ambient');
 	const MUSIC_KEY = 'travel.journeyMusic';
 	/** What the caption shows: the stop being reached and how far along the route it is */
 	let current = $state<{ stop: Stop; mode: Mode | null; step: number; of: number } | null>(null);
@@ -88,6 +98,8 @@
 	let arrivedAt = -1;
 	let padding: Padding = { top: 0, right: 0, bottom: 0, left: 0 };
 	let firstZoom = 3;
+	/** Counts plays and stops, so a play still loading notices it is no longer wanted */
+	let attempts = 0;
 
 	const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 	const wrap = ([lon, lat]: Point): Point => [((((lon + 180) % 360) + 360) % 360) - 180, lat];
@@ -109,14 +121,19 @@
 		map = geo.map;
 		// On a phone the top bar and panel make way while it plays, leaving the player at the top
 		padding = phone() ? { top: 170, right: 30, bottom: 40, left: 30 } : geo.padding;
-		journey = legs(route, geo.places);
-		if (journey.length === 0) return;
 		// Before anything is awaited: browsers only let sound start right from a click
 		music = readMusic();
-		const mood = pickMood(ambient.mood.id);
-		moodId = mood.id;
-		if (music) ambient.start(mood);
+		const genre = pickGenre(band.genre.id);
+		genreId = genre.id;
+		if (music) band.start(genre);
 		fullscreen(true);
+
+		const attempt = ++attempts;
+		const [cities, { Marker }] = await Promise.all([geo.cities, import('maplibre-gl')]);
+		// Closed, or played again, while the cities were loading
+		if (attempt !== attempts) return;
+		journey = legs(inCities(route, cities), geo.places);
+		if (journey.length === 0) return stop();
 
 		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		let zoom = (firstZoom = zoomFor(journey[0].km));
@@ -137,7 +154,6 @@
 		arrivals = stopsAt;
 		total = clock;
 
-		const { Marker } = await import('maplibre-gl');
 		const element = document.createElement('div');
 		element.className = 'journey-vehicle';
 		marker = new Marker({ element, rotationAlignment: 'map', pitchAlignment: 'map' });
@@ -161,7 +177,7 @@
 	function interrupt(e: MapLibreEvent) {
 		if ((e as MapLibreEvent & { originalEvent?: Event }).originalEvent && !done && !paused) {
 			paused = true;
-			ambient.stop();
+			band.stop();
 		}
 	}
 
@@ -172,7 +188,7 @@
 		if (missing || elapsed !== rendered) render(missing);
 		if (elapsed >= total && !done) {
 			done = true;
-			ambient.stop(4);
+			band.stop(4);
 		}
 		frame = requestAnimationFrame(tick);
 	}
@@ -207,6 +223,13 @@
 		}
 		if (flying)
 			features.push(lineOf(pathUpTo(journey[legIndex].path, fraction), journey[legIndex].mode));
+		const reachedLegs = journey.slice(0, flying && progress < 1 ? legIndex : legIndex + 1);
+		for (const point of [journey[0].path[0], ...reachedLegs.map((l) => l.path.at(-1)!)])
+			features.push({
+				type: 'Feature',
+				properties: { city: true },
+				geometry: { type: 'Point', coordinates: point }
+			});
 		(map.getSource(SOURCE) as GeoJSONSource).setData({ type: 'FeatureCollection', features });
 
 		// Where the vehicle is, and which one
@@ -264,6 +287,13 @@
 		map.addSource(SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
 		const layout = { 'line-cap': 'round', 'line-join': 'round' } as const;
 		map.addLayer({
+			id: 'journey-glow',
+			type: 'line',
+			source: SOURCE,
+			layout,
+			paint: { 'line-color': accent, 'line-width': 16, 'line-blur': 14, 'line-opacity': 0.75 }
+		});
+		map.addLayer({
 			id: 'journey-casing',
 			type: 'line',
 			source: SOURCE,
@@ -286,14 +316,35 @@
 			layout,
 			paint: { 'line-color': accent, 'line-width': 2.5, 'line-dasharray': [1.5, 2] }
 		});
+		const cities = ['==', ['get', 'city'], true] as never;
+		map.addLayer({
+			id: 'journey-city-glow',
+			type: 'circle',
+			source: SOURCE,
+			filter: cities,
+			paint: { 'circle-color': accent, 'circle-radius': 14, 'circle-blur': 1 }
+		});
+		map.addLayer({
+			id: 'journey-city',
+			type: 'circle',
+			source: SOURCE,
+			filter: cities,
+			paint: {
+				'circle-color': halo,
+				'circle-radius': 3.5,
+				'circle-stroke-color': accent,
+				'circle-stroke-width': 2
+			}
+		});
 	}
 
 	/** Takes the journey off the map and shows the marks again. */
 	export function stop() {
+		attempts++;
 		// Also runs when the server renders the page, which has no animation frames
 		if (frame) cancelAnimationFrame(frame);
 		frame = 0;
-		ambient.stop();
+		band.stop();
 		awake.off();
 		fullscreen(false);
 		marker?.remove();
@@ -320,11 +371,11 @@
 				padding,
 				duration: INTRO_MS
 			});
-			if (music) ambient.start();
+			if (music) band.start();
 		} else {
 			paused = !paused;
-			if (paused) ambient.stop();
-			else if (music) ambient.start();
+			if (paused) band.stop();
+			else if (music) band.start();
 		}
 	}
 
@@ -377,11 +428,11 @@
 		return () => document.documentElement.classList.remove('journey-open');
 	});
 
-	/** Crossfades into another mood. */
+	/** Crossfades into another genre. */
 	function shuffle() {
-		const mood = pickMood(moodId);
-		moodId = mood.id;
-		ambient.switchTo(mood);
+		const genre = pickGenre(genreId);
+		genreId = genre.id;
+		band.switchTo(genre);
 	}
 
 	function readMusic(): boolean {
@@ -399,8 +450,8 @@
 		} catch {
 			// Only a preference: next time simply starts with music again
 		}
-		if (music && !paused && !done) ambient.start();
-		else ambient.stop(0.5);
+		if (music && !paused && !done) band.start();
+		else band.stop(0.5);
 	}
 
 	// The screen stays on while the journey plays, and may sleep once it pauses or ends
@@ -418,13 +469,15 @@
 />
 
 {#if open && current}
-	{@const place = country(current.stop.country)}
+	{@const land = country(current.stop.country)?.name[locale] ?? current.stop.country}
+	{@const city = current.stop.city?.name[locale]}
+	{@const name = [city === land ? undefined : city, land].filter(Boolean).join(', ')}
 	{@const day = current.stop.day}
 	{@const when = day ? formatStay({ from: day, to: day }, locale) : ''}
 	<div class="player card" role="group" aria-label={t.journeyTitle}>
 		<p class="caption" aria-live="polite">
 			<span class="step">{current.step}/{current.of}</span>
-			<strong>{place?.name[locale] ?? current.stop.country}</strong>
+			<strong>{flag(current.stop.country)} {name}</strong>
 			<span class="muted">
 				{[current.mode && t.journeyBy[current.mode], when].filter(Boolean).join(' · ')}
 			</span>
@@ -443,17 +496,15 @@
 				step="any"
 				value={shown}
 				aria-label={t.journeyProgress}
-				aria-valuetext={[place?.name[locale] ?? current.stop.country, when]
-					.filter(Boolean)
-					.join(', ')}
+				aria-valuetext={[name, when].filter(Boolean).join(', ')}
 				oninput={(e) => seek(Number(e.currentTarget.value))}
 				onpointerdown={() => (scrubbing = true)}
 				onkeydown={step}
 			/>
 		</div>
 		{#if music}
-			<button class="mood" onclick={shuffle} aria-label={t.journeyMood(t.moods[moodId])}>
-				♪ {t.moods[moodId]} <span aria-hidden="true">⤮</span>
+			<button class="genre" onclick={shuffle} aria-label={t.journeyGenre(t.genres[genreId])}>
+				♪ {t.genres[genreId]} <span aria-hidden="true">⤮</span>
 			</button>
 		{/if}
 		<div class="controls">
@@ -499,15 +550,15 @@
 		transform: translateX(-50%);
 		display: grid;
 		grid-template-columns: 1fr auto;
-		grid-template-areas: 'caption controls' 'bar bar' 'mood mood';
+		grid-template-areas: 'caption controls' 'bar bar' 'genre genre';
 		align-items: center;
 		gap: 0.3rem 0.75rem;
 		width: min(32rem, calc(100% - 23rem));
 		padding: 0.5rem 0.6rem 0.4rem 0.9rem;
 		box-shadow: 0 4px 18px rgb(0 0 0 / 0.18);
 	}
-	.mood {
-		grid-area: mood;
+	.genre {
+		grid-area: genre;
 		justify-self: start;
 		padding: 0;
 		background: none;
@@ -515,7 +566,7 @@
 		color: var(--muted);
 		font-size: 0.8rem;
 	}
-	.mood:hover {
+	.genre:hover {
 		color: var(--accent);
 	}
 	.bar {

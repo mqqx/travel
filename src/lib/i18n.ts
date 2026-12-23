@@ -1,6 +1,6 @@
 import type { Continent, Overlap, Status } from './countries';
+import type { GenreId } from './genres';
 import type { Mode } from './journey';
-import type { MoodId } from './moods';
 import type { MapStyle } from './styles';
 
 export const LOCALES = ['en', 'de'] as const;
@@ -109,20 +109,22 @@ const en = {
 	journeySpeed: 'Speed',
 	journeyMusic: 'Music',
 	journeyProgress: 'Where in the journey',
-	journeyMood: (mood: string): string => `Music: ${mood}. Play another`,
-	moods: {
-		drift: 'Drift',
-		'night-drive': 'Night Drive',
-		coastal: 'Coastal',
-		snowfall: 'Snowfall',
-		'desert-dusk': 'Desert Dusk',
-		'northern-lights': 'Northern Lights',
-		lantern: 'Lantern',
-		'harbour-morning': 'Harbour Morning'
-	} satisfies Record<MoodId, string>,
+	journeyGenre: (genre: string): string => `Music: ${genre}. Play another`,
+	genres: {
+		ambient: 'Ambient',
+		lofi: 'Lo-fi',
+		synthwave: 'Synthwave',
+		house: 'Tropical House',
+		bossa: 'Bossa Nova',
+		jazz: 'Jazz',
+		reggae: 'Reggae',
+		'drum-and-bass': 'Drum & Bass',
+		chiptune: 'Chiptune',
+		orchestral: 'Orchestral'
+	} satisfies Record<GenreId, string>,
 	shareTitle: 'Share the journey',
 	shareIntro:
-		'Anyone with a link can watch the journey without signing in, until it expires: the countries in order, landing roughly where you were (to about 10 km). Your other countries and wishes stay private.',
+		'Anyone with a link can watch the journey without signing in, until it expires: the cities in order, roughly where you were (to about 10 km). Your other countries and wishes stay private.',
 	shareWithDates: 'With dates',
 	shareWithoutDates: 'Without dates',
 	shareCreate: 'Create link',
@@ -137,7 +139,7 @@ const en = {
 	shareCopied: 'Copied',
 	shareStop: 'Stop sharing',
 	sharedTitle: (name: string): string => `${name}'s journey`,
-	sharedHint: 'Countries in the order they were reached.',
+	sharedHint: 'Cities in the order they were reached.',
 	sharedGone: 'This link no longer works.',
 	importLink: 'Fill in from photos or Google Maps …',
 	backTo: (name: string): string => `← ${name}'s map`,
@@ -271,20 +273,22 @@ const de: Messages = {
 	journeySpeed: 'Tempo',
 	journeyMusic: 'Musik',
 	journeyProgress: 'Stelle in der Reise',
-	journeyMood: (mood) => `Musik: ${mood}. Eine andere spielen`,
-	moods: {
-		drift: 'Treiben',
-		'night-drive': 'Nachtfahrt',
-		coastal: 'Küste',
-		snowfall: 'Schneefall',
-		'desert-dusk': 'Wüstenabend',
-		'northern-lights': 'Nordlicht',
-		lantern: 'Laterne',
-		'harbour-morning': 'Hafenmorgen'
+	journeyGenre: (genre) => `Musik: ${genre}. Etwas anderes spielen`,
+	genres: {
+		ambient: 'Ambient',
+		lofi: 'Lo-fi',
+		synthwave: 'Synthwave',
+		house: 'Tropical House',
+		bossa: 'Bossa Nova',
+		jazz: 'Jazz',
+		reggae: 'Reggae',
+		'drum-and-bass': 'Drum & Bass',
+		chiptune: 'Chiptune',
+		orchestral: 'Orchester'
 	},
 	shareTitle: 'Reise teilen',
 	shareIntro:
-		'Jeder mit einem Link kann die Reise ansehen, ohne sich anzumelden, bis er abläuft: die Länder der Reihe nach, gelandet ungefähr dort, wo du warst (auf etwa 10 km). Deine übrigen Länder und Wünsche bleiben privat.',
+		'Jeder mit einem Link kann die Reise ansehen, ohne sich anzumelden, bis er abläuft: die Städte der Reihe nach, ungefähr dort, wo du warst (auf etwa 10 km). Deine übrigen Länder und Wünsche bleiben privat.',
 	shareWithDates: 'Mit Daten',
 	shareWithoutDates: 'Ohne Daten',
 	shareCreate: 'Link erstellen',
@@ -298,7 +302,7 @@ const de: Messages = {
 	shareCopied: 'Kopiert',
 	shareStop: 'Nicht mehr teilen',
 	sharedTitle: (name) => `Reise von ${name}`,
-	sharedHint: 'Die Länder in der Reihenfolge, in der sie erreicht wurden.',
+	sharedHint: 'Die Städte in der Reihenfolge, in der sie erreicht wurden.',
 	sharedGone: 'Dieser Link funktioniert nicht mehr.',
 	importLink: 'Aus Fotos oder Google Maps übernehmen …',
 	backTo: (name) => `← Karte von ${name}`,
