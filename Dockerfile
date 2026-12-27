@@ -32,6 +32,8 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 USER node
 VOLUME /data
 EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+# Every probe starts a process in the container: at 30 s they were nearly all the CPU time the idle app used.
+# While it starts, every 2 s, so a deploy sees it ready at once
+HEALTHCHECK --interval=2m --timeout=5s --start-period=60s --start-interval=2s \
   CMD wget -qO /dev/null http://127.0.0.1:3000/healthz || exit 1
 CMD ["node", "build"]
