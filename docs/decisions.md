@@ -58,7 +58,7 @@ in the database as well as on the map.
 The app has no accounts of its own: Access's verified email is the key, and adding someone to the
 Access policy gives them their own map on their first visit. A separate `map` table, rather than
 visits keyed by email, leaves room for maps that aren't one login's, which
-[people who don't sign in](../README.md#people-who-dont-sign-in) later used.
+[people who don't sign in](how-it-works.md#people-who-dont-sign-in) later used.
 
 ### <a id="d4"></a>D4 — Others see a chosen name, never an email
 
